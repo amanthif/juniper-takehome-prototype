@@ -23,6 +23,13 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--lilac-ink);outline-offset:2px;border-radius:8px}
 p{margin:0}
 
+#presets button{flex:1 1 100%;min-height:44px;line-height:1.2;padding:6px}
+.path{display:flex;gap:6px;margin-top:12px}
+.path i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.path i.done{background:var(--berry)}
+.path i.here{background:var(--green)}
+.path-l{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;font-size:11.5px;line-height:1.25;color:var(--quiet)}
+.path-l .on{color:var(--green);font-weight:500}
 /* layout */
 .layout{display:grid;grid-template-columns:300px auto;gap:56px;justify-content:center;align-items:start;padding:40px 24px}
 .stage{position:sticky;top:24px}
@@ -67,7 +74,10 @@ legend{font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppe
 .tab[aria-current="page"]{color:var(--green);font-weight:600}
 
 /* hero: the one thing that leads */
-.hero{background:var(--lilac);border-radius:22px;padding:20px 18px 12px}
+.hero{background:var(--lilac);border-radius:22px;padding:20px 18px 12px;display:flex;flex-direction:column;height:212px}
+.hero .tap{flex:1}
+.hero[data-act]{cursor:pointer}
+.hero .big{min-height:53px}
 .hero.stall{background:var(--amber);padding-bottom:18px}
 .hero .k{font-size:13px;font-weight:500;color:var(--lilac-ink)}
 .hero.stall .k{color:var(--amber-ink)}
@@ -176,14 +186,11 @@ legend{font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppe
       <summary>Controls</summary>
       <h1>Non-Scale Victories</h1>
       <fieldset><legend>Case</legend><div class="seg-row wrap" id="presets"></div></fieldset>
-      <fieldset><legend>Stage of treatment</legend><div class="seg-row" data-k="stage"></div></fieldset>
-      <fieldset><legend>Scale this week</legend><div class="seg-row" data-k="scale"></div></fieldset>
-      <fieldset><legend>Total weight lost so far</legend><div class="seg-row" data-k="range"></div></fieldset>
-      <fieldset><legend>What she already logs</legend><div class="tg" id="have"></div></fieldset>
-      <fieldset><legend>Since her last visit</legend><div class="seg-row" data-k="stale"></div></fieldset>
-      <fieldset><legend>Step</legend><div class="seg-row" id="steps"></div></fieldset>
+      <fieldset><legend>What she logs (switch off to see her log less)</legend><div class="tg" id="have"></div></fieldset>
       <button class="reset" data-act="reset">Reset</button>
-      <p class="foot">Sarah is fictional. All data and ranges are illustrative.</p>
+      <p class="foot">For a user who is on track but impatient. The home screen leads with where she is winning, so the first thing she sees is never a flat line.</p>
+      <p class="foot" style="margin-top:8px">When she logs little, it asks, and every answer becomes a win straight away. That is how the logging habit is built.</p>
+      <p class="foot" style="margin-top:8px">Sarah is fictional. All data is illustrative.</p>
     </details>
   </aside>
   <div class="stage"><div class="phone"><div class="app" id="app"></div></div></div>
@@ -204,6 +211,7 @@ function range(w){
 const mid = w => { const r = range(w); return (r.lo + r.hi) / 2; };
 const START_KG = 92, DOSES = ['2.5', '5', '7.5', '10'];
 const STAGES = {
+  w2:  { lbl: 'Week 2',  week: 2,  dose: '2.5 mg', doseIdx: 0, phase: 'start',  lost: { in: 0.5, below: 0.2 },  waist: { in: 0, below: 0 },   next: 'Your first dose step is in 2 weeks. Nausea usually eases as you adjust.' },
   w6:  { lbl: 'Week 6',  week: 6,  dose: '5 mg',   doseIdx: 1, phase: 'inc',    lost: { in: 2.1, below: 0.6 },  waist: { in: 2, below: 1 },   next: 'Your next dose step is in 4 weeks. Nausea can return for a few days, then it passes.' },
   w12: { lbl: 'Week 12', week: 12, dose: '7.5 mg', doseIdx: 2, phase: 'inc',    lost: { in: 4.2, below: 1.8 },  waist: { in: 3, below: 1 },   next: 'Your dose review is next week. If you step up, nausea can return for a few days.' },
   w22: { lbl: 'Week 22', week: 22, dose: '10 mg',  doseIdx: 3, phase: 'steady', lost: { in: 9.4, below: 2.6 },  waist: { in: 7, below: 2 },   next: 'Your next weigh-in is Monday.' },
@@ -212,28 +220,26 @@ const STAGES = {
 const CONTROLS = {
   stage: Object.entries(STAGES).map(([k, v]) => [k, v.lbl]),
   scale: [['down', 'Down'], ['flat', 'Flat']],
-  range: [['in', 'As expected'], ['below', 'Less than expected']],
-  stale: [['new', 'Something new'], ['same', 'Nothing new']],
 };
 // Data the current app already collects. Switch off to see fewer wins: nothing is invented.
 const LOGS = [['appetite', 'Appetite'], ['side', 'Side effects'], ['waist', 'Waist'], ['habits', 'Protein']];
 // The quick dump: when we know little, she can tell June about her week in one breath, or tap what's true. Each answer becomes a win straight away.
 const DUMP = [['appetite', 'Less hungry'], ['sideNone', 'No side effects'], ['sideSome', 'Some side effects'], ['clothes', 'Clothes looser'], ['energy', 'More energy']];
 const HEARD = ['appetite', 'sideNone', 'clothes'];
+// A case is where she is in treatment and what the scale did this week. How much she logs is a separate switch, and applies to any case.
 const PRESETS = [
-  ['Start', { stage: 'w6', scale: 'flat', range: 'in', have: ['side'] }],
-  ['Slow week', { stage: 'w6', scale: 'flat', range: 'in', have: ['appetite', 'side'] }],
-  ['Good week', { stage: 'w22', scale: 'down', range: 'in', have: ['waist', 'habits'] }],
-  ['Plateau', { stage: 'w58', scale: 'flat', range: 'in', have: ['waist', 'habits'] }],
-  ['Stall', { stage: 'w22', scale: 'flat', range: 'below', have: ['side'] }],
+  ['Week 2, just started', { stage: 'w2', scale: 'flat', range: 'in' }],
+  ['Week 6, flat week', { stage: 'w6', scale: 'flat', range: 'in' }],
+  ['Week 22, scale moving', { stage: 'w22', scale: 'down', range: 'in' }],
+  ['Week 58, holding', { stage: 'w58', scale: 'flat', range: 'in' }],
 ];
 // Which wins lead in each phase. A down week always leads with weight.
-const PRIORITY = { inc: ['weight', 'appetite', 'side', 'clothes', 'energy', 'course', 'habits', 'waist'], steady: ['weight', 'waist', 'clothes', 'habits', 'energy', 'appetite', 'course', 'side'], plateau: ['kept', 'waist', 'clothes', 'habits', 'energy', 'course', 'appetite', 'side'] };
+const PRIORITY = { start: ['course', 'appetite', 'side', 'clothes', 'energy', 'habits', 'waist', 'weight'], inc: ['weight', 'appetite', 'side', 'clothes', 'energy', 'course', 'habits', 'waist'], steady: ['weight', 'waist', 'clothes', 'habits', 'energy', 'appetite', 'course', 'side'], plateau: ['kept', 'waist', 'clothes', 'habits', 'energy', 'course', 'appetite', 'side'] };
 const TREND = { appetite: [2, 3, 3, 4, 4, 5, 5, 5], sideInc: [2, 3, 3, 2, 4, 3, 2, 1], sideSteady: [3, 2, 2, 1, 1, 0, 1, 0], protein: [2, 3, 3, 4, 4, 5, 4, 5] };
 
 /* ===================== State ===================== */
-const initial = () => ({ tab: 'today', stage: 'w6', scale: 'flat', range: 'in', stale: 'new', have: { appetite: true, side: true, waist: false, habits: false },
-  ans: {}, just: [], slide: 0, pick: [], water: 3, meals: [], newWin: null, say: null, sayChips: [], kg: false, step: 'trigger', sheet: null, sent: false });
+const initial = () => ({ tab: 'today', stage: 'w6', scale: 'flat', range: 'in', stale: 'new', have: { appetite: true, side: true, waist: true, habits: true },
+  ans: {}, just: [], slide: 0, pick: [], water: 3, meals: [], newWin: null, say: null, sayChips: [], kg: false, step: 'home', sheet: null, sent: false });
 const STEPS = [['trigger', 'Trigger'], ['home', 'Today'], ['detail', 'Detail'], ['checkin', 'Question'], ['outcome', 'Outcome']];
 let state = initial();
 const fmt = n => n.toFixed(1).replace(/\.0$/, '');
@@ -248,7 +254,9 @@ function model(){
   const pts = []; for (let w = 0; w <= st.week; w++) pts.push(+(lost * mid(Math.min(w, st.week - flatWeeks)) / mid(st.week - flatWeeks)).toFixed(2));
   const all = [], now = k => state.ans[k] !== undefined;
 
-  all.push(st.phase === 'inc'
+  all.push(st.phase === 'start'
+    ? { id: 'course', title: 'You’ve taken your first two doses.', sub: 'A starter dose, to get used to the medicine.', from: 'your treatment tracker' }
+    : st.phase === 'inc'
     ? { id: 'course', title: `You’ve stepped up to ${st.dose}.`, sub: 'Right on schedule. Each step brings you closer to your full dose.', more: `You haven’t missed a dose in ${st.week} weeks.`, from: 'your treatment tracker' }
     : { id: 'course', title: `You haven’t missed a dose in ${st.week} weeks.`, sub: `You’ve settled into ${st.dose}.`, from: 'your treatment tracker' });
 
@@ -258,8 +266,8 @@ function model(){
     ? { id: 'appetite', title: `Your appetite is ${al === 3 ? 'balanced' : 'lower'} today.`, sub: 'This is often the first change. The scale tends to follow.', from: 'your answer today' }
     : { id: 'appetite', noted: true, title: 'Your appetite is high today.', sub: `That’s common at ${st.dose}. It often settles after the next dose step.`, from: 'your answer today' });
 
-  const sl = state.ans.side, sidePlot = (st.phase === 'inc' ? TREND.sideInc : TREND.sideSteady).slice(-wk);
-  if (state.have.side) all.push(st.phase === 'inc'
+  const sl = state.ans.side, sidePlot = (st.phase !== 'steady' ? TREND.sideInc : TREND.sideSteady).slice(-wk);
+  if (state.have.side) all.push(st.phase !== 'steady'
     ? { id: 'side', title: 'Your nausea is easing.', sub: 'One day this week. Your body is getting used to the medicine.', more: 'It can return for a few days after a dose step, then it passes.', from: 'your side-effect logs', plot: sidePlot, plotL: 'Days with nausea, each week' }
     : { id: 'side', title: 'Your side effects have settled.', sub: 'None this week.', from: 'your side-effect logs', plot: sidePlot, plotL: 'Days with side effects, each week' });
   else if (now('side')) all.push(sl.length === 0
@@ -272,7 +280,7 @@ function model(){
   if (state.water >= GLASSES) all.push({ id: 'water', title: 'You reached your water goal today.', sub: 'It helps with side effects like headaches and constipation.', from: 'your log today' });
   if (proteinToday() >= PROTEIN_GOAL) all.push({ id: 'protein', title: 'You reached your protein goal today.', sub: 'Protein helps you keep muscle while you lose weight.', from: 'your log today' });
   if (state.have.habits) all.push({ id: 'habits', title: 'You reached your protein goal on 5 days.', sub: 'Protein helps you keep muscle while you lose weight.', from: 'your daily goals', plot: TREND.protein.slice(-wk), plotL: 'Days on your protein goal, each week' });
-  if (state.have.waist) all.push({ id: 'waist', title: `Your waist is down ${st.waist[state.range]} cm.`, sub: 'Waist often changes before the scale does.', from: 'your waist measurements' });
+  if (state.have.waist && st.waist[state.range] > 0) all.push({ id: 'waist', title: `Your waist is down ${st.waist[state.range]} cm.`, sub: 'Waist often changes before the scale does.', from: 'your waist measurements' });
 
   if (!below && !flat) all.push({ id: 'weight', title: `You’ve lost ${fmt(lost)}% of your body weight.`, sub: 'Steady progress, week on week.', from: 'your weigh-ins' });
   // Down this week but still under the range: a real win, never the lead.
@@ -288,7 +296,7 @@ function model(){
   const ask = DUMP.map(x => x[0]).filter(k => k === 'appetite' ? !state.have.appetite && !now('appetite') : k.startsWith('side') ? !state.have.side && !now('side') : k === 'clothes' ? !state.have.waist && !state.ans.clothes : !state.ans.energy);
   // The weight line describes her own week. It never places her against a range.
   const status = stall ? 'Holding' : plateau ? 'Holding steady' : flat ? 'Steady this week' : 'Down this week';
-  const phaseMsg = plateau ? 'Holding your weight is the goal now.' : st.phase === 'inc' ? 'Change builds while your dose is increasing.' : 'Change keeps building at a steady dose.';
+  const phaseMsg = plateau ? 'Holding your weight is the goal now.' : st.phase === 'start' ? 'Your body is getting used to the medicine.' : st.phase === 'inc' ? 'Change builds while your dose is increasing.' : 'Change keeps building at a steady dose.';
   const next = plateau ? 'Eight weeks at this weight means the change has lasted.' : st.next;
   const kgLost = START_KG * lost / 100;
   return { ...st, below, flat, lost, lo, hi, stall, plateau, flatWeeks, phase, pts, wins, noted, noLogs, sparse, ask, status, phaseMsg, next, sidePlot, kgLost, kgNow: START_KG - kgLost, slow: state.stage === 'w12' && lost < 5 };
@@ -320,9 +328,8 @@ function hero(d){
     ${state.sent ? `<p class="sub" style="margin-top:14px;font-weight:500">Sent. Dr Lee usually replies within a day.</p>` : `<button class="btn" data-act="care">Talk to my care team</button>`}</div>`;
   if (state.stale === 'same') return `<div class="hero" style="padding-bottom:20px"><p class="k">Week ${d.week}</p><p class="big" id="lead" tabindex="-1">${d.phaseMsg}</p><p class="sub">Nothing new since your last visit. Your wins are in Progress.</p></div>`;
   const i = Math.min(state.slide, d.wins.length - 1), w = d.wins[i], fresh = state.just.includes(w.id) || state.newWin === w.id;
-  return `<div class="hero ${fresh ? 'new' : ''}" id="hero"><button class="tap" data-act="next" aria-label="${w.title} ${d.wins.length > 1 ? 'Show the next one.' : ''}">
+  return `<div class="hero ${fresh ? 'new' : ''}" id="hero" data-act="hero"><button class="tap" data-act="next" aria-label="${w.title} ${d.wins.length > 1 ? 'Show the next one.' : ''}">
       <span class="k" style="display:block">${fresh ? 'Just added' : 'Where you’re winning this week'}</span><span class="big" style="display:block" id="lead">${w.title}</span><span class="sub" style="display:block">${d.noLogs && w.id === 'course' ? 'Change often starts before the scale shows it.' : w.sub}</span></button>
-    ${w.plot ? `<div class="hplot">${plot(w.plot)}<p class="quiet">${w.plotL}</p></div>` : ''}
     <div class="herofoot"><div class="dots" role="group" aria-label="Your wins">${d.wins.length > 1 ? d.wins.map((x, j) => `<button data-act="slide" data-i="${j}" aria-current="${j === i}" aria-label="Win ${j + 1} of ${d.wins.length}"><i></i></button>`).join('') : ''}</div><button class="link" data-act="win" data-id="${w.id}">See more</button></div></div>`;
 }
 const MIC = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -334,10 +341,9 @@ function question(d){
   if (state.say === 'listening') body = `<p class="quiet">June is listening</p><p class="said" aria-live="polite">“I’m getting full a lot faster, no nausea this week, and my jeans are looser.”</p>`;
   else if (state.say === 'confirm') body = `<p class="q">Here’s what June heard.</p><div class="opts">${state.sayChips.map(k => `<button class="opt" aria-pressed="true" data-act="say-x" data-k="${k}" aria-label="Remove ${dumpLabel(k)}">${dumpLabel(k)} ×</button>`).join('')}</div>
       <button class="btn" data-act="say-ok" ${state.sayChips.length ? '' : 'disabled'}>That’s right</button>`;
-  else body = `<p class="q">Tell June about your week</p><p class="quiet">A few seconds. It fills in your wins.</p>
-      <button class="mic" data-act="say" aria-label="Hold to talk to June">${MIC}</button><p class="quiet" style="text-align:center">Hold to talk</p>
-      <p class="or"><span>or</span></p><p class="quiet" style="margin-bottom:8px">Tap what’s true</p><div class="opts">${d.ask.map(k => `<button class="opt" data-act="pick" data-v="${k}" aria-pressed="${state.pick.includes(k)}">${dumpLabel(k)}</button>`).join('')}</div>
-      <button class="btn" data-act="dump-save" ${state.pick.length ? '' : 'disabled'}>Save</button>`;
+  // Opportunistic and light: one tap is one answer, and it becomes a win straight away. No form, no save button.
+  else body = `<p class="q" style="margin-bottom:10px">Tell us how you’re feeling</p><div class="opts">${d.ask.map(k => `<button class="opt" data-act="pick-now" data-v="${k}">${dumpLabel(k)}</button>`).join('')}</div>
+      <button class="link" data-act="say" style="display:block;margin:6px auto -8px">or tell June</button>`;
   return `<div class="card" id="ci">${body}</div>`;
 }
 // Logging is one tap: tap a glass, tap a meal, or tell June what you ate.
@@ -352,13 +358,23 @@ function quickLog(){
       <div class="opts" style="margin-top:10px">${MEALS.map(([k, l]) => `<button class="opt sm" data-act="meal" data-v="${k}" aria-pressed="${state.meals.includes(k)}">${l}</button>`).join('')}</div>
       <button class="link" data-act="meal-say" style="display:block;margin:6px auto -8px">or tell June what you ate</button></div></div>`;
 }
+// Borrowed from Reset expectations: the same path she was shown on day 0, with where she is on it now.
+// This screen is only for users who are on track, so it can say so plainly.
+const PATH = ['Starting', 'Stepping up', 'Steady dose', 'Keeping it off'];
+function journey(d){
+  const i = d.plateau ? 3 : d.phase === 'start' ? 0 : d.phase === 'inc' ? 1 : 2;
+  return `<div class="card"><div class="kv"><span>${PATH[i]} · ${d.dose}</span><span>Week ${d.week}</span></div>
+    <div class="path" role="img" aria-label="Step ${i + 1} of ${PATH.length}: ${PATH[i]}">${PATH.map((_, j) => `<i class="${j < i ? 'done' : j === i ? 'here' : ''}"></i>`).join('')}</div>
+    <div class="path-l" aria-hidden="true">${PATH.map((l, j) => `<span class="${j === i ? 'on' : ''}">${l}</span>`).join('')}</div>
+    <p style="margin-top:12px">You’re where most people are at this stage.</p><p class="quiet" style="min-height:20px">${d.phaseMsg}</p></div>`;
+}
+// Also from Reset expectations: what the first weeks usually feel like. Shown only while she is on the starter dose.
+const EXPECT = [['Appetite may start to shift', 'Often the first change.'], ['Nausea can come and go', 'It usually eases as you adjust.'], ['The scale may move a little', 'Bigger changes come later.']];
+const expect = d => d.phase !== 'start' ? '' : `<div class="card"><p class="quiet">What to expect in these first weeks</p>${EXPECT.map(([a, b]) => `<div class="lrow" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><p style="font-weight:500">${a}</p><p class="quiet">${b}</p></div>`).join('')}</div>`;
 function today(d){
-  const q = question(d);
-  return `<h1 class="hello">Hey Sarah</h1>${hero(d)}${d.noLogs && !d.stall ? q : ''}
-    <button class="card tap" data-act="weight"><span class="kv"><span>Weight</span><span>${d.status}</span></span>${spark(d)}${d.flat && !d.stall && !d.plateau ? '<span class="quiet" style="display:block;margin-top:8px">The scale tends to follow, and it takes a little patience.</span>' : ''}</button>
-    ${d.noLogs && !d.stall ? '' : q}
-    <div class="card" id="outcome"><div class="kv"><span>Next dose</span><span>Thursday · ${d.dose}</span></div>${d.stall ? '' : `<p class="quiet" style="margin-top:10px">${d.next}</p>`}</div>
-    ${quickLog()}`;
+  return `<h1 class="hello">Hey Sarah</h1>${hero(d)}${question(d)}${journey(d)}${expect(d)}
+    <button class="card tap" data-act="weight"><span class="kv"><span>Weight</span><span>${d.status}</span></span>${spark(d)}${d.flat && !d.plateau ? '<span class="quiet" style="display:block;margin-top:8px;min-height:40px">The scale tends to follow, and it takes a little patience.</span>' : '<span style="display:block;margin-top:8px;min-height:40px"></span>'}</button>
+    <div class="card" id="outcome"><div class="kv"><span>Next dose</span><span>Thursday · ${d.dose}</span></div><p class="quiet" style="margin-top:10px;min-height:40px">${d.next}</p></div>`;
 }
 
 /* ===================== Progress ===================== */
@@ -391,7 +407,10 @@ function progress(d){
 function sheet(d){
   const sh = state.sheet; if (!sh) return '';
   let body;
-  if (sh.type === 'care'){
+  if (sh.type === 'weight'){
+    body = `<p class="big" id="sh-t">${fmt(d.lost)}% of your body weight lost.</p><p class="quiet">${d.status}.</p>${chart(d)}
+      <button class="link" data-act="kg" aria-expanded="${state.kg}">${state.kg ? 'Hide kilograms' : 'Show in kilograms'}</button>${state.kg ? `<p class="quiet">${d.kgNow.toFixed(1)} kg now. ${d.kgLost.toFixed(1)} kg less than when you started.</p>` : ''}`;
+  } else if (sh.type === 'care'){
     const notes = [`Weight: ${fmt(d.lost)}% lost, unchanged for ${d.flatWeeks} weeks`, `Dose: ${d.dose}, ${d.week} of ${d.week} on time`].concat(d.wins.concat(d.noted).filter(w => ['side', 'appetite'].includes(w.id)).map(w => w.title.replace(/\.$/, '')));
     body = state.sent ? `<p class="big" id="sh-t">Sent to your care team.</p><p>Dr Lee usually replies within a day. You’ll get a notification.</p><button class="btn soft" data-act="close">Done</button>`
       : `<p class="big" id="sh-t">Talk to your care team</p><p>We’ll look at your dose, side effects and injection technique.</p><p class="quiet">What we’ll share, so you don’t have to explain it:</p>
@@ -408,13 +427,12 @@ const lock = d => `<div class="lock"><p>Monday 16 November</p><div class="time">
 function render(){
   const d = model(), prev = $('#screen'), keep = prev ? prev.scrollTop : 0;
   $('#app').innerHTML = state.step === 'trigger' ? lock(d) : `<main class="screen" id="screen">${state.tab === 'today' ? today(d) : progress(d)}</main>
-    <nav class="tabbar" aria-label="App tabs">${['Today', 'Explore', 'Progress', 'Care', 'Shop'].map(n => { const k = n.toLowerCase(), live = k === 'today' || k === 'progress'; return `<button class="tab" ${k === state.tab ? 'aria-current="page"' : ''} ${live ? `data-act="tab" data-t="${k}"` : 'data-act="todo"'}>${n}</button>`; }).join('')}</nav>${sheet(d)}`;
+    <nav class="tabbar" aria-label="App tabs">${['Today', 'Explore', 'Progress', 'Care', 'Shop'].map(n => { const k = n.toLowerCase(), live = k === 'today'; return `<button class="tab" ${k === state.tab ? 'aria-current="page"' : ''} ${live ? `data-act="tab" data-t="${k}"` : 'data-act="todo"'}>${n}</button>`; }).join('')}</nav>${sheet(d)}`;
   const scr = $('#screen'); if (scr) scr.scrollTop = keep;
-  document.querySelectorAll('.seg-row[data-k]').forEach(el => { const k = el.dataset.k; el.innerHTML = CONTROLS[k].map(([v, l]) => { const off = k === 'range' && v === 'below' && state.stage === 'w58'; return `<label ${off ? 'class="off"' : ''}><input type="radio" name="${k}" value="${v}" ${state[k] === v ? 'checked' : ''} ${off ? 'disabled' : ''}><span>${l}</span></label>`; }).join(''); });
+  document.querySelectorAll('.seg-row[data-k]').forEach(el => { const k = el.dataset.k; el.innerHTML = CONTROLS[k].map(([v, l]) => { const off = false; return `<label ${off ? 'class="off"' : ''}><input type="radio" name="${k}" value="${v}" ${state[k] === v ? 'checked' : ''} ${off ? 'disabled' : ''}><span>${l}</span></label>`; }).join(''); });
   $('#have').innerHTML = LOGS.map(([k, l]) => `<button class="tgb" role="switch" aria-checked="${!!state.have[k]}" data-act="have" data-k="${k}">${l}</button>`).join('');
-  const cur = PRESETS.findIndex(([, p]) => p.stage === state.stage && p.scale === state.scale && p.range === state.range && LOGS.every(([k]) => !!state.have[k] === p.have.includes(k)));
+  const cur = PRESETS.findIndex(([, p]) => p.stage === state.stage && p.scale === state.scale);
   $('#presets').innerHTML = PRESETS.map(([l], i) => `<button data-act="preset" data-i="${i}" aria-pressed="${i === cur}">${l}</button>`).join('');
-  $('#steps').innerHTML = STEPS.map(([k, l]) => `<button data-act="step" data-k="${k}" aria-current="${state.step === k ? 'step' : 'false'}">${l}</button>`).join('');
 }
 
 /* ===================== Flow ===================== */
@@ -472,18 +490,20 @@ document.addEventListener('click', e => {
     case 'enter': goStep('home'); track('today_opened'); break;
     case 'step': goStep(el.dataset.k); break;
     case 'tab': state.tab = el.dataset.t; state.sheet = null; render(); $('#screen').scrollTop = 0; window.scrollTo(0, 0); break;
-    case 'preset': { const p = PRESETS[+el.dataset.i][1]; state.stage = p.stage; state.scale = p.scale; state.range = p.range; LOGS.forEach(([k]) => state.have[k] = p.have.includes(k)); dataChanged(); break; }
+    case 'preset': { const p = PRESETS[+el.dataset.i][1]; state.stage = p.stage; state.scale = p.scale; state.range = p.range; dataChanged(); break; }
     case 'have': state.have[el.dataset.k] = !state.have[el.dataset.k]; dataChanged(); { const b = document.querySelector(`[data-act="have"][data-k="${el.dataset.k}"]`); b && b.focus(); } break;
-    case 'next': { const n = model().wins.length; if (n > 1){ state.slide = (Math.min(state.slide, n - 1) + 1) % n; render(); const b = document.querySelector('[data-act="next"]'); b && b.focus({ preventScroll: true }); } break; }
+    // Like a story: the right half of the card goes to the next win, the left half goes back. The keyboard always goes forward.
+    case 'next': case 'hero': { const n = model().wins.length; if (n > 1){ const r = $('#hero').getBoundingClientRect(), back = e.clientX > 0 && e.clientX < r.left + r.width / 2, i = Math.min(state.slide, n - 1); state.slide = back ? Math.max(0, i - 1) : (i + 1) % n; render(); const b = document.querySelector('[data-act="next"]'); b && b.focus({ preventScroll: true }); } break; }
     case 'slide': state.slide = +el.dataset.i; render(); { const b = document.querySelector(`[data-act="slide"][data-i="${state.slide}"]`); b && b.focus({ preventScroll: true }); } break;
     case 'win': opener = `[data-act="win"][data-id="${el.dataset.id}"]`; state.sheet = { type: 'win', id: el.dataset.id }; state.step = 'detail'; render(); $('.x').focus(); track('win_tapped'); break;
-    case 'weight': state.tab = 'progress'; render(); into('wsec'); track('weight_opened'); break;
+    case 'weight': opener = '[data-act="weight"]'; state.sheet = { type: 'weight' }; render(); $('.x').focus(); track('weight_opened'); break;
     case 'kg': state.kg = !state.kg; render(); $('[data-act="kg"]').focus({ preventScroll: true }); break;
     case 'pick': { const v = el.dataset.v, on = state.pick.includes(v); state.pick = state.pick.filter(c => c !== v && !(v.startsWith('side') && c.startsWith('side'))).concat(on ? [] : [v]); render(); const b = document.querySelector(`[data-act="pick"][data-v="${v}"]`); b && b.focus({ preventScroll: true }); break; }
     case 'water': { const i = +el.dataset.i, had = hasWin('water'); state.water = state.water === i ? i - 1 : i; const won = goalWin('water', had); render(); if (won) toast('Water goal reached. Added to your wins'); const b = document.querySelector(`[data-act="water"][data-i="${i}"]`); b && b.focus({ preventScroll: true }); break; }
     case 'meal': { const v = el.dataset.v, had = hasWin('protein'); state.meals = state.meals.includes(v) ? state.meals.filter(m => m !== v) : state.meals.concat(v); const won = goalWin('protein', had); render(); if (won) toast('Protein goal reached. Added to your wins'); const b = document.querySelector(`[data-act="meal"][data-v="${v}"]`); b && b.focus({ preventScroll: true }); break; }
     case 'meal-say': { const m = MEALS.find(x => !state.meals.includes(x[0])); if (!m){ toast('Every meal is logged today'); break; } const had = hasWin('protein'); state.meals = state.meals.concat(m[0]); const won = goalWin('protein', had); render(); toast(won ? 'Protein goal reached. Added to your wins' : `June logged ${m[1].toLowerCase()}: about ${m[2]}g protein`); break; }
     case 'dump-save': applyDump(state.pick.slice()); break;
+    case 'pick-now': applyDump([el.dataset.v]); break;
     case 'say': state.say = 'listening'; state.sayChips = model().ask.filter(k => HEARD.includes(k)); render(); setTimeout(() => { if (state.say === 'listening'){ state.say = 'confirm'; render(); const b = $('[data-act="say-ok"]'); b && b.focus({ preventScroll: true }); } }, 1500); break;
     case 'say-x': state.sayChips = state.sayChips.filter(k => k !== el.dataset.k); render(); break;
     case 'say-ok': applyDump(state.sayChips.slice()); break;
