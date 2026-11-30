@@ -197,6 +197,45 @@ legend{font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppe
 .seg-row>button{min-height:40px}
 .seg-row.wrap label{flex:1 1 45%}
 
+.whybox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:4px 0 6px;font-size:13px}
+.whybox p+p{margin-top:8px}
+.whybox b{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.whybox .whyk{font-family:var(--serif);font-size:16px;color:var(--green)}
+.pg .steps li{font-size:13px}
+/* the full report: one chart at a time */
+.mcard{padding:8px 14px 14px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-top:14px}
+.trio.top{margin:6px 0 4px}
+.trio>div{background:var(--bg);border-radius:14px;padding:10px 4px}
+.trio .num{font-size:20px}
+.trio .num,.trio .quiet{display:block}
+.car{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mhead{display:flex;align-items:center;justify-content:space-between;text-align:center}
+.mnav{width:44px;height:40px;border:0;background:none;font-size:26px;line-height:1;color:var(--green);cursor:pointer;border-radius:50%}
+.mnav[disabled]{opacity:.2;cursor:default}
+.mtitle{font-family:var(--serif);font-size:20px;line-height:1.2;color:var(--green)}
+.slide{min-height:206px;padding:0 4px}
+.slide svg{display:block;width:100%}
+.slide .hero-num{margin-top:0}
+.slide .hero-num.sm{font-size:38px;margin:0 0 4px}
+.slide .flag{margin-top:8px;padding:8px 12px}
+.slide>p+svg,.slide>p+.berries{margin-top:8px}
+.mdots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.mdots i{flex:1;max-width:22px;height:3px;border-radius:2px;background:#D9CFE0}
+.mdots i.on{background:var(--green)}
+.nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px}
+.numb{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:52px;padding:8px 12px;border:1.5px solid transparent;border-radius:14px;background:var(--card);text-align:left;font:inherit;font-size:13px;color:var(--quiet);cursor:pointer}
+.numb span:first-child{font-weight:500;color:var(--ink)}
+.numb b{font-family:var(--serif);font-weight:400;font-size:16px;color:var(--green)}
+.numb[aria-pressed="true"]{border-color:var(--green)}
+.numb.add{background:none;border:1.5px dashed #D9CFE0}
+.numb.add span:last-child{color:var(--lilac-ink);font-weight:500}
+.qrow+.qrow{margin-top:16px}
+.qrow:last-child{animation:fade .35s ease-out}
+@media (prefers-reduced-motion:reduce){.qrow:last-child{animation:none}}
+.qrow .qh{display:block;font-weight:500;margin-bottom:8px}
+.qrow .opts{gap:6px}
+.qrow .opt{padding:0 12px}
 /* the report as a story: one idea per page */
 .story{display:flex;flex-direction:column;height:100%;background:var(--bg)}
 .story.lilac{background:var(--lilac)}
@@ -310,10 +349,10 @@ legend{font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppe
 .full .card{margin-top:8px}
 .full .note{margin-top:8px;padding:16px;font-size:16px}
 /* the full report: everything from the story on one page */
-.pg.full{padding:20px 16px 28px}
+.pg.full{padding:16px 16px 28px}
 .full .top{padding:0 6px;margin-right:44px}
 .full .top .k{margin-bottom:2px}
-.full .top .lead{font-size:22px;line-height:1.25;margin-bottom:10px}
+.full .top .lead{font-size:22px;line-height:1.25;margin-bottom:6px}
 .full .sum{padding:12px 14px}
 .full .sum .btn{min-height:42px;margin-top:8px}
 .full .sum+.sec{margin-top:16px}
@@ -344,10 +383,11 @@ legend{font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppe
       <h1>Monthly Progress Report</h1>
       <fieldset><legend>Data we have</legend><div class="seg-row" data-k="data"></div></fieldset>
       <fieldset><legend>Stage</legend><div class="seg-row" data-k="stage"></div></fieldset>
-      <fieldset><legend>Progress</legend><div class="seg-row" data-k="progress"></div></fieldset>
+      <fieldset><legend>Progress (from month 3)</legend><div class="seg-row" data-k="progress"></div></fieldset>
       <fieldset><legend>Page</legend><div class="seg-row" id="pages"></div></fieldset>
       <fieldset><legend>Her goal weight (on track, month 3 or 6)</legend><div class="seg-row" data-k="goal"></div></fieldset>
       <fieldset><legend>Time</legend><div class="seg-row"><button data-act="nextmonth">Next month →</button></div></fieldset>
+      <div class="whybox" id="why"></div>
       <button class="reset" data-act="reset">Reset</button>
       <p class="foot">Sarah is fictional. All data and ranges are illustrative.</p>
     </details>
@@ -359,8 +399,10 @@ legend{font-weight:600;font-size:11.5px;letter-spacing:.06em;text-transform:uppe
 <script>
 /* ===================== Sample data (illustrative) ===================== */
 const START_KG = 92, DOSES = [2.5, 5, 7.5, 10];
-const MONTHS = ['October', 'November', 'December', 'January', 'February'], NEXT_ORDER = ['20 Nov', '20 Dec', '20 Jan', '20 Feb', '20 Mar'];
-// pct = % of body weight lost so far. "below" is used for both "behind, feels fine" and "stalled".
+const MONTHS = ['October', 'November', 'December', 'January', 'February'], NEXT_ORDER = ['20 Oct', '20 Nov', '20 Dec', '20 Jan', '20 Feb'], ORDER_IN = 'in 4 days';
+// The report arrives four days before her next order: the moment she decides whether to stay.
+// pct = % of body weight lost so far. "below" is the user stuck on her starter dose.
+// Off track = "slow" or "below". We notice it and never say it: the report changes shape, and her answer to "How has this month felt?" sets the tone.
 // "slow" is the user doing everything right (doses on time, stepped up on schedule, appetite down) whose weight is still under the expected range.
 const STAGES = {
   early:   { n: 1, week: 3,  on: { pct: 1.9, doseIdx: 0, rate: 1.7 },  below: { pct: 0.4, doseIdx: 0, rate: 0.4 } },
@@ -372,47 +414,49 @@ const band = w => { const k = 1 - Math.exp(-w / 22); return { lo: 10 * k, hi: 22
 const CONTROLS = {
   data: [['rich', 'Rich'], ['light', 'Light'], ['none', 'None']],
   stage: [['early', 'Month 1'], ['middle', 'Month 3'], ['plateau', 'Month 6']],
-  progress: [['on', 'On track'], ['slow', 'On track, slow scale'], ['risk', 'Behind, feels fine'], ['below', 'Stalled']],
+  progress: [['on', 'On track'], ['slow', 'Off track, doing it all'], ['below', 'Off track, stuck on dose']],
   goal: [['far', 'Far off'], ['close', 'Close']],
 };
 const QS = [
-  ['appetite', 'How’s your appetite compared with before you started?', [['much', 'Much smaller'], ['bit', 'A bit smaller'], ['same', 'About the same']]],
-  ['side', 'Any side effects this month?', [['none', 'None'], ['some', 'Some, manageable'], ['most', 'Most days']]],
-  ['energy', 'How’s your energy compared with before you started?', [['better', 'Better'], ['same', 'The same'], ['worse', 'Worse']]],
+  ['appetite', 'Appetite', [['much', 'Much smaller'], ['bit', 'A bit smaller'], ['same', 'The same']]],
+  ['side', 'Side effects', [['none', 'None'], ['some', 'Some'], ['most', 'Most days']]],
+  ['energy', 'Energy', [['better', 'Better'], ['same', 'The same'], ['worse', 'Worse']]],
 ];
 const MIC = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="margin-right:8px"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 // What June picks up when she says it out loud: the three questions, plus everything on the empty tiles.
 const HEARD = [['Appetite', 'appetite', 'much', 'Much smaller'], ['Side effects', 'side', 'none', 'None'], ['Energy', 'energy', 'better', 'Better'], ['Sleep', 'sleep', 7, 'About 7 hours'], ['Steps', 'steps', 6, 'About 6,000 a day'], ['Waist', 'waist', 96, '96 cm']];
 const HELP = {
-  prescriber: { who: 'Dr Lee', title: 'Your prescriber', desc: 'Reviews your dose and side effects.', sent: 'Dr Lee has your report and usually replies within a day.' },
+  prescriber: { who: 'Dr Lee', title: 'Your prescriber', desc: 'Reviews your dose and side effects.', sent: 'Dr Lee has your report and will get in touch within 2 days.' },
   coach: { who: 'Priya', title: 'Your coach', desc: 'Ten minutes to make treatment fit your week.', sent: 'Priya has your report and usually replies the same day.' },
   support: { who: 'the support team', title: 'The support team', desc: 'Your plan and payment options, including pausing.', sent: 'The support team has your answers and will be in touch.' },
 };
 
 /* ===================== State ===================== */
-const initial = () => ({ data: 'rich', stage: 'middle', progress: 'on', goal: 'far', opened: false, full: false, page: 0, monthIdx: 0, q: {}, qi: 0, qDone: false, wPrompt: false, wOk: false, worth: null, chart: false, help: null, helpSent: null, tile: null });
+const initial = () => ({ data: 'rich', stage: 'middle', progress: 'on', goal: 'far', opened: false, full: false, page: 0, monthIdx: 0, q: {}, qi: 0, qDone: false, wPrompt: false, wOk: false, worth: null, ready: null, booked: false, chart: false, help: null, helpSent: null, tile: null });
 let state = initial();
 const fmt = n => n.toFixed(1).replace(/\.0$/, '');
 
 /* ===================== Model ===================== */
 function sc(){
   // Slow scale needs weigh-ins to be known, and in month 1 a small loss is simply early, so those cases fall back.
-  const slow = state.progress === 'slow' && state.stage !== 'early' && state.data !== 'none';
-  const st = STAGES[state.stage], below = !slow && state.progress !== 'on' && !(state.progress === 'slow' && state.data === 'none'), p = st[slow ? 'slow' : below ? 'below' : 'on'], q = state.q;
-  const stall = state.progress === 'below' && state.stage !== 'early';
-  // Hidden risk: behind where we'd expect, but she feels fine. An early warning, not an alarm.
-  const risk = state.progress === 'risk' && state.stage !== 'early' && state.data !== 'none';
+  // Month 1 has one version: a small loss is simply early, so on track and off track only split from month 3.
+  const prog = state.stage === 'early' ? 'on' : state.progress;
+  const slow = prog === 'slow' && state.data !== 'none';
+  const st = STAGES[state.stage], below = !slow && prog === 'below', p = st[slow ? 'slow' : below ? 'below' : 'on'], q = state.q;
+  const stall = prog === 'below';
   // Concern also comes from what she tells us, not only the scale.
-  const wPct = state.qDone && q.weight ? (START_KG - q.weight) / START_KG * 100 : null, flags = [];
-  if (state.qDone){ if (wPct !== null && wPct < -1) flags.push('gain'); if (q.side === 'most') flags.push('side'); if (q.appetite === 'same' && state.stage !== 'early') flags.push('appetite'); }
+  // Every answer counts as soon as it is given, even if she stops part-way. A weight that looks like a typo waits until she confirms it.
+  const wv = q.weight && (!wImplausible(q.weight) || state.wOk) ? q.weight : null;
+  const wPct = wv ? (START_KG - wv) / START_KG * 100 : null, flags = [];
+  if (wPct !== null && wPct < -1) flags.push('gain'); if (q.side === 'most') flags.push('side'); if (q.appetite === 'same' && state.stage !== 'early') flags.push('appetite');
   // Goal weight: shown only to on-track users in active loss with nothing flagged. The "about N weeks" line appears only when she is close and on pace to reach it, where a date pulls her forward and never one she is likely to miss. "Far off" is 15%, "Close" is 10%.
   let goal = null;
-  if (state.progress === 'on' && !flags.length && state.data !== 'none'){
+  if (prog === 'on' && !flags.length && state.data !== 'none'){
     const total = START_KG * (state.goal === 'close' ? 0.10 : 0.15), done = START_KG * p.pct / 100, left = +(total - done).toFixed(1);
     if (left <= 0) goal = state.stage === 'plateau' ? { reached: true, kg: +done.toFixed(1), goalKg: +(START_KG - total).toFixed(1), nowKg: +(START_KG - done).toFixed(1) } : null;
     else if (state.stage === 'middle') goal = { total, left, pc: Math.round(done / total * 100), close: left <= 3, weeks: Math.max(1, Math.round(left / (p.rate / 4.3))) };
   }
-  return { ...st, ...p, below, slow, stall, risk, flags, wPct, goal, data: state.data, stage: state.stage, dose: DOSES[p.doseIdx], stuck: !!p.stuck, band: band(st.week), month: MONTHS[state.monthIdx % MONTHS.length], concern: stall || risk || slow || flags.length > 0 };
+  return { ...st, ...p, below, slow, stall, off: slow || stall, flags, wPct, goal, data: state.data, stage: state.stage, dose: DOSES[p.doseIdx], stuck: !!p.stuck, band: band(st.week), month: MONTHS[state.monthIdx % MONTHS.length], concern: stall || slow || flags.length > 0 };
 }
 // A weight this far from her starting weight is more often a typo than real, so confirm it first.
 const wImplausible = w => w && ((w - START_KG) / START_KG > .03 || (START_KG - w) / START_KG > .2);
@@ -421,7 +465,7 @@ const wImplausible = w => w && ((w - START_KG) / START_KG > .03 || (START_KG - w
 /* ===================== Helpers ===================== */
 const $ = x => document.querySelector(x);
 function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2400); }
-const helpBtn = label => state.helpSent ? `<p style="margin-top:16px;font-weight:500">${HELP[state.helpSent].sent}</p>` : `<button class="btn" data-act="help">${label}</button>`;
+const helpBtn = label => state.helpSent ? `<p style="margin-top:16px;font-weight:500">${state.slot ? `You’re booked with Dr Lee. ${state.slot}.` : HELP[state.helpSent].sent}</p>` : `<button class="btn" data-act="help">${label}</button>`;
 
 /* The report is a story: six pages, one idea each. */
 /* The report is a short story (one visual and one line per card) that lands on a one-screen dashboard. Every card can skip straight to it. */
@@ -459,24 +503,24 @@ function chart(s, cap = true, H = 130){
 /* ===================== Her numbers ===================== */
 // Illustrative values by stage and case: [then, now].
 const T = {
-  early:   { on: { app: [8, 6], side: [4, 1], energy: [2, 3], waist: [100, 99], sleep: [6.4, 6.6], steps: [4.1, 4.4] }, below: { app: [8, 7], side: [4, 3], energy: [2, 2], waist: [100, 100], sleep: [6.4, 6.3], steps: [4.1, 4.0] } },
+  early:   { on: { app: [8, 6], side: [4, 1], energy: [2, 3], waist: [102, 101], sleep: [6.4, 6.6], steps: [4.1, 4.4] }, below: { app: [8, 7], side: [4, 3], energy: [2, 2], waist: [102, 102], sleep: [6.4, 6.3], steps: [4.1, 4.0] } },
   middle:  { on: { app: [5, 3], side: [2, 0], energy: [3, 4], waist: [99, 96], sleep: [6.6, 7.1], steps: [5.2, 6.8], hba: [5.9, 5.7] }, slow: { app: [5, 3], side: [2, 0], energy: [3, 4], waist: [99, 98], sleep: [6.6, 6.9], steps: [5.2, 6.1], hba: [5.9, 5.8] }, below: { app: [6, 6], side: [3, 3], energy: [2, 2], waist: [99, 99], sleep: [6.5, 6.4], steps: [4.0, 3.9], hba: [5.9, 5.9] } },
-  plateau: { on: { app: [3, 2], side: [0, 0], energy: [4, 4], waist: [94, 93], sleep: [7.2, 7.3], steps: [7.4, 7.6], hba: [5.9, 5.6] }, slow: { app: [3, 3], side: [0, 0], energy: [4, 4], waist: [97, 96], sleep: [7.0, 7.1], steps: [6.8, 7.0], hba: [5.9, 5.8] }, below: { app: [6, 6], side: [3, 3], energy: [2, 2], waist: [98, 98], sleep: [6.5, 6.4], steps: [4.0, 3.9], hba: [5.9, 5.9] } },
+  plateau: { on: { app: [3, 2], side: [0, 0], energy: [4, 4], waist: [94, 93], sleep: [7.2, 7.3], steps: [7.4, 7.6], hba: [5.7, 5.6] }, slow: { app: [3, 3], side: [0, 0], energy: [4, 4], waist: [97, 96], sleep: [7.0, 7.1], steps: [6.8, 7.0], hba: [5.8, 5.8] }, below: { app: [6, 6], side: [3, 3], energy: [2, 2], waist: [98, 98], sleep: [6.5, 6.4], steps: [4.0, 3.9], hba: [5.9, 5.9] } },
 };
 const vals = s => { const t = T[s.stage]; return t[s.slow ? 'slow' : s.below ? 'below' : 'on'] || t.on; };
 function metrics(s){
-  const v = vals(s), a = state.qDone, q = state.q, rich = s.data === 'rich', out = [];
+  const v = vals(s), q = state.q, rich = s.data === 'rich', out = [];
   const M = (k, label, pair, unit, type, src, o = {}) => out.push({ k, label, then: pair[0], now: pair[1], unit, type, src, ...o });
   const E = (k, label) => out.push({ k, label, empty: true });
   const ans = { app: { much: 3, bit: 5, same: 8 }[q.appetite], side: { none: 0, some: 2, most: 5 }[q.side], energy: { better: 4, same: 2, worse: 1 }[q.energy] }, today = 'From your answer today';
-  const app = () => a ? M('app', 'Food noise', [rich ? v.app[0] : null, ans.app], '/10', 'line', today, { isNew: true, warn: q.appetite === 'same' }) : rich ? M('app', 'Food noise', v.app, '/10', 'line', 'From your check-ins with June') : s.data === 'light' ? M('app', 'Food noise', [null, s.below ? 6 : 4], '/10', 'line', 'From what you told June') : E('app', 'Food noise');
-  const side = () => a ? M('side', 'Nausea', [rich ? v.side[0] : null, ans.side], 'days a week', 'bars', today, { isNew: true, warn: q.side === 'most' }) : rich ? M('side', 'Nausea', v.side, 'days a week', 'bars', 'From your side-effect log') : s.data === 'light' ? M('side', 'Nausea', [null, s.below ? 3 : 1], 'days a week', 'bars', 'From what you told June') : E('side', 'Side effects');
-  const energy = () => a ? M('energy', 'Energy', [rich ? v.energy[0] : null, ans.energy], '/5', 'line', today, { isNew: true, warn: q.energy === 'worse' }) : rich ? M('energy', 'Energy', v.energy, '/5', 'line', 'From your check-ins with June') : E('energy', 'Energy');
-  const dose = () => M('dose', 'Dose', [s.stuck || s.stage === 'early' ? s.dose : DOSES[Math.max(0, s.doseIdx - 1)], s.dose], 'mg', 'step', 'From your prescription', s.stuck ? { note: 'A dose review is ready when you are' } : {});
+  const app = () => q.appetite ? M('app', 'Food noise', [rich ? v.app[0] : null, ans.app], '/10', 'line', today, { isNew: true, warn: q.appetite === 'same' }) : rich ? M('app', 'Food noise', v.app, '/10', 'line', 'From your check-ins with June') : s.data === 'light' ? M('app', 'Food noise', [null, s.below ? 6 : 4], '/10', 'line', 'From what you told June') : E('app', 'Food noise');
+  const side = () => q.side ? M('side', 'Side effects', [rich ? v.side[0] : null, ans.side], 'days a week', 'bars', today, { isNew: true, warn: q.side === 'most' }) : rich ? M('side', 'Nausea', v.side, 'days a week', 'bars', 'From your side-effect log') : s.data === 'light' ? M('side', 'Nausea', [null, s.below ? 3 : 1], 'days a week', 'bars', 'From what you told June') : E('side', 'Side effects');
+  const energy = () => q.energy ? M('energy', 'Energy', [rich ? v.energy[0] : null, ans.energy], '/5', 'line', today, { isNew: true, warn: q.energy === 'worse' }) : rich ? M('energy', 'Energy', v.energy, '/5', 'line', 'From your check-ins with June') : E('energy', 'Energy');
+  const dose = () => M('dose', 'Dose', [s.stuck || s.stage !== 'middle' ? s.dose : DOSES[Math.max(0, s.doseIdx - 1)], s.dose], 'mg', 'step', 'From your prescription', s.stuck ? { note: 'A dose review is ready when you are' } : {});
   const ontime = () => out.push({ k: 'ontime', label: 'Doses on time', then: null, now: 4, unit: 'of 4', berries: [4, 4], src: 'From your orders' });
   app(); side(); energy();
   if (rich){ M('waist', 'Waist', v.waist, 'cm', 'line', 'From your measurements'); M('sleep', 'Sleep', v.sleep, 'h a night', 'line', 'From your wearable'); M('steps', 'Steps', v.steps, 'k a day', 'line', 'From your wearable'); dose(); v.hba ? M('hba', 'Blood sugar', v.hba, '% HbA1c', 'line', 'From your blood tests') : ontime(); }
-  else { const told = (k, label, unit) => a && q[k] ? M(k, label, [null, q[k]], unit, 'line', 'From what you told June today', { isNew: true }) : E(k, label);
+  else { const told = (k, label, unit) => q[k] ? M(k, label, [null, q[k]], unit, 'line', 'From what you told June today', { isNew: true }) : E(k, label);
     dose(); ontime(); told('waist', 'Waist', 'cm'); told('sleep', 'Sleep', 'h a night'); told('steps', 'Steps', 'k a day'); }
   return ['app', 'side', 'energy', 'sleep', 'waist', 'steps', 'dose', 'hba', 'ontime'].map(k => out.find(m => m.k === k)).filter(Boolean);
 }
@@ -496,29 +540,94 @@ function tileSheet(s){
 
 /* ===================== Card 1. The headline ===================== */
 function leadText(s){
-  const a = state.qDone, pct = `${fmt(s.pct)}%`;
+  const a = QS.some(([k]) => state.q[k]), pct = `${fmt(s.pct)}%`;
   if (s.data === 'none' && !a && !s.stall) return { big: `Month ${s.n}`, cap: 'on treatment', sub: `${s.n === 1 ? 'Your first order' : `${s.n} orders`} on time · ${s.dose}mg`, cta: s.stall ? 'Talk to my care team' : '' };
   // The check-in is an open door, not a verdict: if you need help, we are one tap away. The care team makes any clinical call with her.
   const door = 'If you’d like a hand with anything, your care team is one tap away.';
   const talk = 'Talk to my care team';
-  if (s.stall) return { warm: 'You’re doing your part.', fact: `${s.data === 'none' ? 'Your doses are on time.' : `Every dose taken, and you’re ${pct} down so far.`} ${door}`, cta: talk, bar: s.data !== 'none' };
+  if (s.stall) return { warm: 'You’re doing your part.', fact: `Your doses are on time. ${door}`, cta: talk };
   if (s.flags.length){ const f = s.flags[0];
-    return { cta: talk, ...(f === 'gain' ? { warm: 'We’re here if you need us.', fact: `Thanks for your weigh-in today. ${door}` } : f === 'side' ? { warm: 'You shouldn’t have to push through side effects.', fact: 'Your care team can ease them, and they’re one tap away.' } : { warm: 'We’re here if you need us.', fact: 'If you’d like to talk through your dose, your care team is one tap away.' }) }; }
-  if (s.risk) return { warm: 'A consistent month.', fact: `You took every dose, and you’re ${pct} down so far. ${door}`, cta: talk, bar: true };
-  if (s.slow) return { warm: 'You’re doing your part.', fact: `Every dose taken, and you’re ${pct} down so far. ${door}`, cta: talk, bar: true };
+    return { cta: talk, ...(f === 'gain' ? { warm: 'We’re here if you need us.', fact: `Thanks for your weigh-in today. ${door}` } : f === 'side' ? { warm: 'You don’t have to push through side effects alone.', fact: 'Your care team can help.' } : { warm: 'We’re here if you need us.', fact: 'If you’d like to talk through your dose, your care team is one tap away.' }) }; }
+  if (s.slow) return { warm: 'You’re doing your part.', fact: `Every dose taken, and stepped up on schedule. ${door}`, cta: talk };
   if (s.data === 'none') return { big: 'It’s started', cap: 'your appetite has changed', sub: 'From your answers today.' };
   if (s.stage === 'early') return { big: 'Month 1', cap: 'done', sub: s.below ? 'Weight usually moves after your first step up.' : 'Every dose taken. Side effects easing.' };
   if (s.stage === 'middle') return { big: pct, cap: 'down since you started', sub: 'Week by week, since you started.', bar: true };
   return { big: '8 weeks', cap: `holding at ${pct} down`, sub: 'Holding steady is the result now.', bar: true };
 }
-// Weight is not the automatic hero. With full data and nothing to flag, the story opens on a link between two of her numbers: something only a month of data can show, and something the everyday home screen does not.
+// Rich data, on track: the cards can compare her numbers with each other.
 const richOn = s => s.data === 'rich' && !s.concern && !s.below;
-function cardLead(s){
-  if (richOn(s)) return cardPattern(s, `${s.month} · Month ${s.n}`);
-  const t = leadText(s);
-  if (t.warm) return `<p class="k">${s.month} · Month ${s.n}</p><h1 class="lead" id="lead" tabindex="-1">${t.warm}</h1><p class="lede">${t.fact}</p>${t.bar ? `<div class="viz">${chart(s, false, 100)}</div>` : ''}${helpBtn(t.cta)}`;
-  return `<p class="k">${s.month} · Month ${s.n}</p><h1 id="lead" tabindex="-1"><span class="hero-num">${t.big}</span><span class="hero-cap">${t.cap}</span></h1>
-    ${t.bar ? `<div class="viz">${chart(s, false, 100)}<p class="quiet" style="margin-top:8px">${t.sub}</p></div>` : `<p class="lede">${t.sub}</p>`}${t.cta ? helpBtn(t.cta) : ''}`;
+const bigCard = (k, n, cap, viz) => `<p class="k">${k}</p><h1 id="lead" tabindex="-1"><span class="hero-num">${n}</span><span class="hero-cap">${cap}</span></h1>${viz ? `<div class="viz">${viz}</div>` : ''}`;
+const pairRow = (l, x) => `<div class="pair"><span class="quiet">${l}</span>${x}</div>`;
+
+/* ===================== The cards, by phase =====================
+   Every version is three things and one action. Each thing answers the question she is asking at that point:
+   early "is anything happening, and can I live with this?", mid on track "is it worth it?",
+   off track "why isn't this working?" (never said to her), plateau "why keep paying?". */
+
+/* What every user has: orders and dose. The floor of every report. */
+function cardKnown(s, kicker){
+  return bigCard(kicker || 'What we know', '4 of 4', 'doses on time', berries(4, 4) + `<p class="quiet" style="margin-top:12px">${s.n === 1 ? 'Your first order' : `${s.n} orders`} on time · ${s.dose}mg</p>`);
+}
+
+/* ---------- Early: month 1 ---------- */
+function cardAppetite(s, kicker){
+  const v = vals(s);
+  return bigCard(kicker || 'The first change', `${v.app[1]}/10`, `food noise, from ${v.app[0]}`, pairRow('Week 1', berries(v.app[0], 10)) + pairRow('This week', berries(v.app[1], 10))) + '<p class="quiet" style="margin-top:14px">Weight usually moves after your first step up.</p>';
+}
+// From her answers today, for a user we knew little about: paid back on the spot.
+function cardStarted(s, kicker){
+  return `<p class="k">${kicker || 'From your answers today'}</p><h1 id="lead" tabindex="-1"><span class="hero-num">It’s started</span><span class="hero-cap">your appetite has changed</span></h1><p class="lede" style="margin-top:14px">Weight usually moves after your first step up.</p>`;
+}
+function cardSide(s){
+  const v = vals(s);
+  return bigCard('Side effects easing', `${v.side[1]} day${v.side[1] === 1 ? '' : 's'}`, `of nausea a week, from ${v.side[0]}`, mini(ser(...v.side, 'bars'), 'bars', false, 300, 80, 'Nausea days a week') + '<p class="quiet" style="margin-top:8px">Week by week, since you started.</p>');
+}
+function cardDose(s){
+  return bigCard('Your dose plan', `${s.dose}mg`, 'your starter dose', `<ol class="steps" style="padding:0;margin:0">${DOSES.map((d, i) => `<li class="${i < s.doseIdx ? 'done' : i === s.doseIdx ? 'here' : ''}">${d}mg</li>`).join('')}</ol>`) + '<p class="quiet" style="margin-top:14px">First step up, to 5mg, in 9 days.</p>';
+}
+// The one action in month 1: step up on schedule. Dr Lee still makes the call.
+function cardStepUp(s){
+  const r = state.ready;
+  return `<p class="k">What’s next</p><h1 class="lead" id="lead" tabindex="-1">Your first step up, in 9 days.</h1><p class="lede">Nausea may return for a few days after a step up, then settle.</p>
+    <div class="opts col" style="margin-top:14px"><button class="opt" data-act="ready" data-v="yes" aria-pressed="${r === 'yes'}">I’m ready</button><button class="opt" data-act="ready" data-v="ask" aria-pressed="${r === 'ask'}">I have a question first</button></div>
+    ${r === 'yes' ? '<p class="lede" style="margin-top:14px" role="status">Dr Lee will confirm it with your next order.</p>' : ''}`;
+}
+
+/* ---------- Mid, on track (month 3) and plateau (month 6): her weight, as her own line ---------- */
+function cardWeight(s, kicker){
+  const pct = `${fmt(s.pct)}%`, t = s.stage === 'plateau' ? ['8 weeks', `holding at ${pct} down`, 'Holding steady is the result now.'] : [pct, 'down since you started', 'Week by week, since you started.'];
+  return `<p class="k">${kicker || 'Your weight'}</p><h1 id="lead" tabindex="-1"><span class="hero-num">${t[0]}</span><span class="hero-cap">${t[1]}</span></h1>
+    <div class="viz">${chart(s, false, 100)}<p class="quiet" style="margin-top:8px">${s.data === 'light' ? 'From 2 weigh-ins this month. Four would show your trend.' : t[2]}</p></div>`;
+}
+
+/* ---------- Plateau: the plan, and the one action ---------- */
+function cardPlan(s){
+  return bigCard('Your plan', `${s.dose}mg`, 'your dose, holding steady', `<div class="kv"><span>6-month review</span><span>In 12 days</span></div><div class="kv"><span>With</span><span>Dr Lee</span></div>`) + '<p class="quiet" style="margin-top:14px">Your review sets the plan for the months ahead.</p>';
+}
+function cardBook(s){
+  return `<p class="k">What’s next</p><h1 class="lead" id="lead" tabindex="-1">Your 6-month review is due.</h1><p class="lede">Dr Lee will go through your results and your plan with you.</p>
+    ${state.booked ? '<p style="margin-top:16px;font-weight:500" role="status">Booked. Dr Lee will confirm a time.</p>' : '<button class="btn" data-act="book">Book my review</button>'}`;
+}
+
+/* ---------- Off track: we notice, and never say it ---------- */
+// Asked only when we are worried. Her answer sets the tone and the order of what follows.
+const worried = () => !!state.worth && state.worth !== 'yes';
+const FEEL = [['yes', 'Good'], ['unsure', 'Mixed'], ['no', 'Not great']];
+function pageFeel(s){
+  return `<p class="k">${s.month} · Month ${s.n}</p><h1 class="lead" id="lead" tabindex="-1">How has this month felt?</h1>
+    <div class="opts col">${FEEL.map(([v, l]) => `<button class="opt" data-act="feel" data-v="${v}" aria-pressed="${state.worth === v}">${l}</button>`).join('')}</div>`;
+}
+// What she has done, and only what is true.
+function cardDone(s){
+  return bigCard('What you’ve done', '4 of 4', 'doses on time this month', berries(4, 4) + (s.slow ? `<div class="kv" style="margin-top:14px"><span>Stepped up to ${s.dose}mg</span><span>On schedule</span></div>` : ''));
+}
+// A real change, or no card at all: never a consolation prize.
+const changed = s => { const v = vals(s); return s.data === 'rich' && s.slow && v.app[0] !== v.app[1]; };
+// The help step: book time with her prescriber. One choice books it and moves her on to her report.
+const SLOTS = ['Tomorrow, 12:30pm', 'Wednesday, 8:00am', 'Wednesday, 5:30pm'];
+function cardReview(s){
+  return `<p class="k">What’s next</p><h1 class="lead" id="lead" tabindex="-1">${worried() ? 'You don’t have to work this out on your own.' : 'Sarah, we’re here to help you get the most out of Juniper.'}</h1><p class="lede">Book a time with Dr Lee to go through your dose and how you’re feeling.</p>
+    <div class="opts col" style="margin-top:14px">${SLOTS.map(t => `<button class="opt" data-act="slot" data-v="${t}" aria-pressed="${state.slot === t}">${t}</button>`).join('')}</div>`;
 }
 
 /* ===================== Goal reached: celebrate it, then point at what comes next ===================== */
@@ -549,7 +658,7 @@ function cardChange(s, kicker){
   if (s.stage === 'early') return big('Biggest change', `${v.side[1]} day${v.side[1] === 1 ? '' : 's'}`, `of nausea a week, from ${v.side[0]}`, mini(ser(...v.side, 'bars'), 'bars', false, 300, 80, 'Nausea days a week'));
   const quote = s.stage === 'middle' ? 'I eat when I’m hungry, and stop when I’m full.' : 'I don’t really think about it any more.';
   const fromStart = s.stage === 'plateau' && !s.slow, was = fromStart ? START_V.app : v.app[0];
-  return big(s.slow ? 'What’s working' : 'Biggest change', `${v.app[1]}/10`, was === v.app[1] ? 'food noise, holding' : `food noise, from ${was}`, row(fromStart ? 'Week 1' : 'Last month', berries(was, 10)) + row('This month', berries(v.app[1], 10))) + `<p class="quote">“${quote}”<small>You, this month</small></p>`;
+  return big(s.slow ? 'What has changed' : 'Biggest change', `${v.app[1]}/10`, was === v.app[1] ? 'food noise, holding' : `food noise, from ${was}`, row(fromStart ? 'Week 1' : 'Last month', berries(was, 10)) + row('This month', berries(v.app[1], 10))) + `<p class="quote">“${quote}”<small>You, this month</small></p>`;
 }
 
 /* ===================== Card 3. A pattern, or what more data would show ===================== */
@@ -559,7 +668,7 @@ function pattern(s){
   if (s.slow) return ['Your appetite has changed.', ['Food noise', mini(ser(...v.app, 'line'), 'line', false, 300, 40, 'Food noise')], ['Weight lost', mini(ser(s.pct - .6, s.pct, 'line'), 'line', false, 300, 40, 'Weight')]];
   if (s.stage === 'early') return ['Less food noise, and more energy.', ['Food noise', mini(ser(...v.app, 'line'), 'line', false, 300, 40, 'Food noise')], ['Energy', mini(ser(...v.energy, 'bars'), 'bars', false, 300, 40, 'Energy')]];
   if (s.stage === 'middle') return ['You slept more, and had more energy.', ['Sleep', mini(ser(...v.sleep, 'line'), 'line', false, 300, 40, 'Sleep')], ['Energy', mini(ser(...v.energy, 'bars'), 'bars', false, 300, 40, 'Energy')]];
-  return ['Weight steady, waist still shrinking.', ['Weight lost', mini(flat, 'line', false, 300, 40, 'Weight')], ['Waist', mini(ser(...v.waist, 'line'), 'line', false, 300, 40, 'Waist')]];
+  return ['Weight steady, waist still shrinking.', ['Weight lost', mini(flat, 'line', false, 300, 40, 'Weight')], ['Waist', mini(ser(...v.waist, 'line'), 'line', false, 300, 40, 'Waist')]].concat(v.hba && v.hba[0] !== v.hba[1] ? [['Blood sugar', mini(ser(...v.hba, 'line'), 'line', false, 300, 40, 'Blood sugar')]] : []);
 }
 const delta = (l, [a, b], unit) => `<span class="chip">${l} ${b === a ? 'steady' : `${b > a ? '+' : '−'}${fmt(Math.abs(b - a) * (unit === 'min' ? 60 : 1))}${unit ? ' ' + unit : ''}`}</span>`;
 function patternChips(s){
@@ -579,27 +688,26 @@ function cardPattern(s, kicker){
 function cardNote(s, full){
   const g = s.goal, clinical = s.concern, who = clinical ? ['Dr Lee', 'your prescriber', 'L'] : ['Priya', 'your coach', 'P'];
   let t;
-  if (s.stall) t = 'I’m here if you’d like to talk anything through, including your dose. It’s a quick conversation.';
+  // Off track: the same offer either way. If the month felt hard, we say so first.
+  if (s.off) t = worried() ? 'Thank you for telling us. When a month feels like this, there is usually something we can adjust. I’d like to go through your dose, side effects and injection technique with you before your next order.' : 'Before your next order, I’d like to check in on your dose and how the month has gone. It’s a quick conversation.';
   else if (s.flags.length) t = 'Thank you for your answers. I’m here if you’d like to talk any of it through.';
-  else if (s.slow) t = 'You’ve done everything we asked. I’m here if you’d like to look at your plan together.';
-  else if (s.risk) t = 'A consistent month. I’m here if you’d like to look at your dose before your next order.';
   else if (s.data === 'none') t = `${state.qDone ? 'Thank you for telling us how it’s going.' : 'We don’t have much from you yet, and that’s okay.'} Your doses are on time, which matters most.`;
   else if (s.stage === 'early') t = 'Month 1 is the hardest, and you’ve done it. Nausea may return for a few days after your next step up, then settle.';
   else if (s.stage === 'middle') t = `A strong month, and not only on the scale.${g && g.close ? ` You’re ${g.left}kg from your goal.` : ''}`;
   else t = 'Eight weeks steady, and your blood results improved too. Holding is the goal now.';
   const R = (l, v) => `<div class="kv"><span>${l}</span><span>${v}</span></div>`;
   const first = s.stuck ? R('Dose review', 'Ready when you are') : s.slow ? R('Review with Dr Lee', 'Ready when you are') : s.stage === 'early' ? R('Next step, to 5mg', 'In 9 days') : s.stage === 'middle' ? R('Dose review', 'In 9 days') : R('6-month review', 'In 12 days');
-  const rows = `<div class="card rows">${first}${R('Next order', NEXT_ORDER[state.monthIdx % NEXT_ORDER.length])}</div>`;
-  if (full && !clinical) return rows;
+  const rows = `<div class="card rows">${first}${R('Next order', `${NEXT_ORDER[state.monthIdx % NEXT_ORDER.length]} · ${ORDER_IN}`)}</div>`;
+  if (full && (!clinical || s.off)) return rows; // off track there is no note, only the dates: the help step is booking time
   return `${full ? '' : `<p class="k">From ${who[1]}</p>`}<div class="note"><p ${full ? '' : 'id="lead" tabindex="-1"'}>${t}</p><p class="sig"><i aria-hidden="true">${who[2]}</i><span>${who[0]}${full ? `, ${who[1]}` : ''}<small>Written with June, signed by ${who[0]}</small></span></p></div>
-    ${clinical && !full ? helpBtn(`Talk to ${who[0]}`) : ''}
+    ${clinical && !full && !s.off ? helpBtn(`Talk to ${who[0]}`) : ''}
     ${full ? rows : ''}`;
 }
 
 /* ===================== How far she's come: start and now on one line each ===================== */
 const START_V = { app: 8, side: 4, energy: 2, hba: 6.1 };
 function farRows(s){
-  const v = vals(s), kg = START_KG * (1 - s.pct / 100), w0 = s.stage === 'early' ? 100 : 102;
+  const v = vals(s), kg = START_KG * (1 - s.pct / 100), w0 = START_ALL.waist;
   const rows = [['Food noise', START_V.app, v.app[1], 0, 10, '/10'], ['Nausea days', START_V.side, v.side[1], 0, 7, ''], ['Energy', START_V.energy, v.energy[1], 0, 5, '/5'], ['Waist', w0, v.waist[1], 88, 104, 'cm']];
   if (v.hba) rows.push(['Blood sugar', START_V.hba, v.hba[1], 5, 6.5, '%']);
   rows.push(['Weight', START_KG, +kg.toFixed(1), 76, 94, 'kg']);
@@ -639,38 +747,38 @@ function cardNext(s){
   const w = state.watch;
   return `<p class="k">What’s next</p><h1 class="lead sm" id="lead" tabindex="-1">What should we watch for you next month?</h1>
     <div class="opts" style="margin-top:14px">${WATCH.map(([k, l]) => `<button class="opt" data-act="watch" data-v="${k}" aria-pressed="${w === k}">${l}</button>`).join('')}</div>
-    ${w ? `<p class="lede" style="margin-top:14px" role="status">${w === 'any' ? 'Next month opens with whatever moved most.' : `Next month opens with your ${w}.`}</p>` : ''}${dates}${tipCard}${s.concern ? helpBtn('Talk to my care team') : ''}`;
+    ${dates}${tipCard}${s.concern ? helpBtn('Talk to my care team') : ''}`;
 }
 
 /* ===================== Card 5. Is it worth it? ===================== */
 function pageWorth(s, full){
   const w = state.worth;
-  const follow = w === 'yes' ? '<p class="lede">Glad to hear it. See you next month.</p>' : w ? `<p class="lede">Thanks for telling us. Your care team can help with what isn’t working.</p>${helpBtn('Talk to your care team')}` : '';
-  const opts = `<div class="opts col">${[['yes', 'Good'], ['unsure', 'Mixed'], ['no', 'Not great']].map(([v, l]) => `<button class="opt" data-act="worth" data-v="${v}" aria-pressed="${w === v}">${l}</button>`).join('')}</div>${follow}`;
-  if (full) return `<h2 class="sec">One last thing</h2><div class="card"><p class="q">How are you feeling about your progress?</p>${opts}</div>`;
+  const follow = w === 'yes' ? '<p class="lede">Glad to hear it. See you next month.</p>' : w ? `<p class="lede">Thank you for telling us. Dr Lee can go through it with you.</p>${helpBtn('Talk to my care team')}` : '';
+  const opts = `<div class="opts col">${FEEL.map(([v, l]) => `<button class="opt" data-act="worth" data-v="${v}" aria-pressed="${w === v}">${l}</button>`).join('')}</div>${follow}`;
+  if (full) return `<h2 class="sec">How it felt</h2><div class="card"><p class="q">How has this month felt?</p>${opts}</div>`;
   return `<p class="k">One last thing</p><h1 class="lead" id="lead" tabindex="-1">How are you feeling about your progress?</h1>
     ${opts}`;
 }
 
 
 /* ===================== Last card, when we need more data. One question at a time ===================== */
-function pageQuestion(s){
-  if (state.qDone) return `<p class="k">Thank you</p><h1 class="lead" id="lead" tabindex="-1">Your report is updated.</h1><p class="lede">${s.concern ? 'Your care team can see your answers.' : s.data === 'rich' ? 'Next month’s will stay accurate.' : 'Next month’s will have more of you in it.'}</p>`;
-  // Tap through, or tell June all three in one breath. Most people do a bit of both. (Scripted.)
+function pageQuestion(s, kicker, inline){
   if (state.qSay === 'listening') return `<p class="k">June is listening</p><h1 class="lead sm" id="lead" tabindex="-1" aria-live="polite">“Appetite’s much smaller, no side effects, more energy. I’m sleeping about seven hours, walking six thousand steps, and my waist is 96.”</h1>`;
   if (state.qSay === 'confirm') return `<p class="k">Here’s what June heard</p><h1 class="lead sm" id="lead" tabindex="-1">Is this right?</h1>
     <div class="card rows" style="margin-top:14px">${HEARD.map(([l, , , v]) => `<div class="kv"><span>${l}</span><span>${v}</span></div>`).join('')}</div>
-    <button class="btn" data-act="qsay-ok">That’s right</button><button class="link" data-act="qsay-no" style="display:block;margin:6px auto 0">Tap my answers instead</button>`;
-  const i = state.qi;
-  if (i < QS.length){ const [k, text, opts] = QS[i];
-    return `<p class="k">Question ${i + 1} of ${QS.length} · ${s.concern ? 'so your care team has the full picture' : s.data === 'rich' ? 'your monthly check-in' : 'your answers update your report'}</p><h1 class="lead sm" id="lead" tabindex="-1">${text}</h1>
-      <div class="opts col">${opts.map(([v, l]) => `<button class="opt" data-act="q" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>
-      <p class="or"><span>or</span></p><button class="btn soft" data-act="qsay" style="margin-top:0">${MIC}Tell June instead</button><p class="quiet" style="text-align:center;margin-top:8px">Say it once and June fills in everything.</p>`; }
-  const w = state.q.weight, d = w ? +(w - START_KG).toFixed(1) : 0;
-  return `<p class="k">Last one, if you’d like</p><h1 class="lead sm" id="lead" tabindex="-1">What’s your weight today?</h1>
-    <div class="wt"><label class="sr-only" for="wt">Weight in kilograms</label><input id="wt" type="number" inputmode="decimal" min="40" max="250" step="0.1" placeholder="kg" value="${w || ''}"><span class="quiet">kg</span></div>
-    ${state.wPrompt ? `<div class="wcheck" role="alert"><p>Just checking. ${w.toFixed(1)}kg is ${Math.abs(d).toFixed(1)}kg ${d > 0 ? 'more' : 'less'} than when you started. Is that right?</p><div class="opts" style="margin-top:8px"><button class="opt" data-act="w-ok">Yes, that’s right</button><button class="opt" data-act="w-fix">Let me fix it</button></div></div>` : ''}
-    <button class="btn" data-act="qdone">Update my report</button>`;
+    <button class="btn" data-act="qsay-ok">That’s right</button><button class="link" data-act="qsay-no" style="display:block;margin:6px auto 0">Tell us with a few taps instead</button>`;
+  // June first. Underneath, a heading and easy answers for each thing we're missing, appearing one at a time.
+  // With no data, weight is third, on the same page, so it isn't lost at the end. It never blocks: Energy shows alongside it.
+  const answered = QS.every(([k]) => state.q[k]), w = state.q.weight, d = w ? +(w - START_KG).toFixed(1) : 0;
+  const chips = ([k, text, opts]) => `<div class="qrow"><span class="qh">${text}</span><div class="opts">${opts.map(([v, l]) => `<button class="opt" data-act="q" data-k="${k}" data-v="${v}" aria-pressed="${state.q[k] === v}">${l}</button>`).join('')}</div></div>`;
+  const weightRow = `<div class="qrow"><label class="qh" for="wt">Weight today</label><div class="wt"><input id="wt" type="number" inputmode="decimal" min="40" max="250" step="0.1" placeholder="kg" value="${w || ''}"><span class="quiet">kg</span></div>
+      ${state.wPrompt ? `<div class="wcheck" role="alert"><p>Just checking. ${w.toFixed(1)}kg is ${Math.abs(d).toFixed(1)}kg ${d > 0 ? 'more' : 'less'} than when you started. Is that right?</p><div class="opts" style="margin-top:8px"><button class="opt" data-act="w-ok">Yes, that’s right</button><button class="opt" data-act="w-fix">Let me fix it</button></div></div>` : ''}</div>`;
+  const items = s.data === 'none' ? [QS[0], QS[1], 'weight', QS[2]] : QS, shown = [];
+  for (const it of items){ shown.push(it === 'weight' ? weightRow : chips(it)); if (it !== 'weight' && !state.q[it[0]]) break; }
+  const finishBtn = inline && s.data === 'none' && answered ? '<button class="btn" data-act="qdone">Update my report</button>' : '';
+  return `${s.concern ? '<p class="k">So your care team has the full picture</p>' : kicker ? `<p class="k">${kicker}</p>` : ''}<h1 class="lead sm" id="lead" tabindex="-1">Tell us in a few words what’s changed.</h1>
+    <button class="btn" data-act="qsay" style="margin-top:6px">${MIC}Talk to June</button>
+    <div style="margin-top:22px">${shown.join('')}${finishBtn}</div>`;
 }
 
 
@@ -687,7 +795,7 @@ function seen(s){
   if (s.slow) L.push('Every dose taken, and stepped up on schedule', `${fmt(s.pct)}% down so far`);
   if (s.data !== 'none' && s.below) L.push(`${fmt(s.pct)}% down so far`);
   if (s.data === 'none' && !state.qDone) L.push('Your doses have arrived on time');
-  if (state.worth === 'unsure' || state.worth === 'no') L.push('You’re not feeling good about your progress');
+  if (state.worth === 'unsure' || state.worth === 'no') L.push(state.worth === 'no' ? 'This month hasn’t felt great' : 'This month has felt mixed');
   return L.length ? L : ['Your doses have arrived on time'];
 }
 const TOPICS = ['Side effects', 'My dose', 'My progress', 'Something else'];
@@ -713,62 +821,167 @@ function sheet(s){
 
 /* ===================== Render ===================== */
 function lock(s){
-  const line = s.goal && s.goal.reached ? 'You reached your goal. Come and see your month!' : s.stall ? 'Come and see your month.' : s.risk || s.slow ? 'A consistent month. Come and see.' : s.stage === 'plateau' ? 'You’re holding your progress. Come and see your month.' : 'You’re making progress. Come and see what’s changed!';
-  return `<div class="lock"><p>Monday 16 ${s.month}</p><div class="time">7:42</div><button class="notif" data-act="open"><span class="who"><i aria-hidden="true">J</i>June<span>now</span></span><b>Your ${s.month} report is ready</b>${line}</button></div>`;
+  const line = s.goal && s.goal.reached ? 'You reached your goal. Come and see your month.' : s.off ? 'Come and see your month.' : s.stage === 'plateau' ? 'You’re holding your progress. Come and see your month.' : 'You’re making progress. Come and see what’s changed.';
+  return `<div class="lock"><p>Monday 16 ${s.month}</p><div class="time">7:42</div><button class="notif" data-act="open"><span class="who"><i aria-hidden="true">J</i>June<span>now</span></span><b>Your ${s.month} report is ready</b>${line}<span class="quiet" style="display:block;margin-top:6px">Your next order ships ${ORDER_IN}.</span></button></div>`;
 }
 function goalStrip(s){
   const g = s.goal; if (!g) return '';
   if (g.reached) return `<div class="card goal"><p class="k">Goal reached</p><p class="big">You did it. ${fmt(g.kg)}kg down.</p><p>Now we help you keep it off.</p></div>`;
   return `<div class="card ${g.close ? 'goal' : ''}"><div class="goalrow"><span>${g.close ? `<b>${g.left}kg</b> to your goal` : 'Your goal'}</span><span class="quiet">${g.close ? `about ${g.weeks} weeks` : `${g.pc}%`}</span></div><div class="range" role="img" aria-label="${g.pc} percent of the way to your goal"><s style="left:0;width:${g.pc}%"></s><u style="left:${g.pc}%"></u></div></div>`;
 }
-// A care team note only appears when there is something for them to say: a concern they are following up.
-const pageFns = () => { const s = sc(); return (s.goal && s.goal.reached ? [cardGoal] : []).concat(richOn(s) ? [cardLead, cardChange, cardFar] : [cardLead, cardChange, cardPattern]).concat(s.concern ? [cardNote] : [], [cardNext], asks() ? [pageQuestion] : []); };
-const pageNames = () => { const s = sc(); return (s.goal && s.goal.reached ? ['Goal'] : []).concat(richOn(s) ? ['Something new', 'Biggest change', 'How far'] : ['Headline', 'Detail', 'Pattern']).concat(s.concern ? ['Care team'] : [], ['What’s next'], asks() ? ['Questions'] : []); };
+// Which cards, in which order. Three things and one action; missing data drops a card and adds the ask at the end.
+function plan(s){
+  const rich = s.data === 'rich', has = s.data !== 'none', P = [], note = ['Care team', x => cardNote(x)];
+  // No data: the report is the questions. On track, her answers take her straight to her report.
+  // Stalled on dose (known from her prescription, not from anything she logged): questions, then how it felt, then help.
+  if (!has){
+    const ask = state.qDone ? [] : [['Questions', pageQuestion]];
+    if (s.off) return ask.concat([['How it felt', pageFeel], ['One action', cardReview]]);
+    return ask.length ? ask : [['What we know', cardKnown]].concat(s.flags.length ? [note] : [], [['One action', s.stage === 'early' ? cardStepUp : s.stage === 'middle' ? cardNext : cardBook]]);
+  }
+  if (s.goal && s.goal.reached) P.push(['Goal', cardGoal]);
+  if (s.off){
+    const done = ['What she’s done', cardDone], ch = changed(s) ? [['What has changed', x => cardChange(x)]] : [];
+    P.push(['How it felt', pageFeel]);
+    P.push(done, ...ch);
+    P.push(['One action', cardReview]);
+  } else {
+    if (s.stage === 'early'){
+      if (rich) P.push(['Appetite', cardAppetite], ['Side effects', cardSide]);
+      else P.push(['What we know', cardKnown]);
+      P.push(['Dose plan', cardDose]);
+    } else if (s.stage === 'middle'){
+      P.push(has ? ['Weight', cardWeight] : ['What we know', cardKnown]);
+      if (rich) P.push(['Biggest change', x => cardChange(x)], ['How far', cardFar]); else if (has) P.push(['What we know', x => cardKnown(x)]);
+    } else {
+      P.push(has ? ['Held', cardWeight] : ['What we know', cardKnown]);
+      if (rich) P.push(['Still changing', x => cardPattern(x, 'Still changing')]);
+      P.push(['Your plan', cardPlan]);
+    }
+    if (s.flags.length) P.push(note);
+    P.push(['One action', s.stage === 'early' ? cardStepUp : s.stage === 'middle' ? cardNext : cardBook]);
+  }
+  // Once she has answered, the card has done its job and drops out of the story.
+  if (asks() && !state.qDone){ const q = ['Questions', pageQuestion]; 
+    // With no data, the report opens by asking, before anything else: we can't judge her month until she tells us about it. Otherwise it comes straight after the first card (off track, just before the action).
+    P.splice(s.data === 'none' ? 0 : s.off ? P.length - 1 : s.goal && s.goal.reached ? 2 : 1, 0, q); }
+  return P;
+}
+const pageFns = () => plan(sc()).map(p => p[1]);
+const pageNames = () => plan(sc()).map(p => p[0]);
+/* Why this version: for the panel, not for Sarah. Ties each version to the retention North Star. */
+const WHY = {
+  early: ['Is anything happening, and can I live with this?', 'Show the drug has started working before the scale does.', 'Opens the report again next month'],
+  middle: ['Is this worth what I’m paying?', 'Make real progress felt.', 'Logs something in the month after the report'],
+  plateau: ['I’ve stopped losing, so why keep paying?', 'Make holding the result, and show what’s still improving.', 'Opens the report again next month'],
+  risk: ['We don’t know yet. She hasn’t told us anything.', 'Ask first. Her dose history is a risk signal, not a verdict.', 'Contacts her care team within 14 days'],
+  off: ['Why isn’t this working? Or she hasn’t noticed yet.', 'Notice it without saying it, and get her to a review before she renews.', 'Contacts her care team within 14 days'],
+};
+function why(s){
+  const w = WHY[s.off ? (s.data === 'none' ? 'risk' : 'off') : s.stage], r = (l, x) => `<p><b>${l}</b>${x}</p>`;
+  return `<p class="whyk">Why this version</p>${r('She’s asking', w[0])}${r('The report’s job', w[1])}${r('Leading indicator', w[2] + (asks() ? ', and answers the questions' : '') + '.')}${r('North Star', 'Month-on-month retention, against a matched holdout.')}${r('Timing', 'Arrives 4 days before her next order, when she decides whether to stay.')}`;
+}
 function story(s){
-  const fns = pageFns(), names = pageNames(), i = Math.min(state.page, fns.length - 1), body = fns[i](s);
-  const tint = i === 0 ? (leadText(s).warm ? 'amber' : 'lilac') : '';
-  const last = i === fns.length - 1, skip = last && asks() && !state.qDone;
+  const fns = pageFns(), names = pageNames(), i = Math.min(state.page, fns.length - 1), body = fns[i](s, i === 0 ? `${s.month} · Month ${s.n}` : undefined);
+  const tint = i === 0 ? 'lilac' : ''; // no warning colour: we notice, we don't alarm
+  const last = i === fns.length - 1, skip = false, ready = names[i] === 'Questions' && !state.qSay && QS.every(([k]) => state.q[k]);
   return `<div class="story ${tint}"><div class="segs" role="progressbar" aria-valuemin="1" aria-valuemax="${fns.length}" aria-valuenow="${i + 1}" aria-label="Card ${i + 1} of ${fns.length}: ${names[i]}">${fns.map((p, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
     <button class="close" data-act="close" aria-label="Close the report">×</button>
     <main class="pg" id="screen">${i === 0 && state.watchPrev ? `<p class="chips" style="margin-bottom:10px"><span class="chip">You asked us to watch your ${state.watchPrev}</span></p>` : ''}${body}</main>
-    <div class="nav ${last ? '' : 'has-skip'}"><button class="btn soft" data-act="back" ${i === 0 ? 'disabled' : ''}>Back</button><button class="btn" data-act="next">${skip ? 'Skip to full report' : last ? 'See your full report' : 'Next'}</button>${last ? '' : '<button class="link" data-act="full">Skip to full report</button>'}</div></div>${sheet(s)}${tileSheet(s)}`;
+    <div class="nav ${last ? '' : 'has-skip'}"><button class="btn soft" data-act="back" ${i === 0 ? 'disabled' : ''}>Back</button><button class="btn" data-act="${ready ? 'qdone' : 'next'}">${ready && !s.off ? 'See your full report' : last ? 'See your full report' : 'Next'}</button>${last ? '' : '<button class="link" data-act="full">Skip to full report</button>'}</div></div>${sheet(s)}${tileSheet(s)}`;
 }
-// Where the story lands: everything on one screen, to come back to during the month.
+/* ===================== The full report: one chart at a time =====================
+   Three headline numbers, then one chart on screen at a time. Swipe (or use the arrows) to move between charts,
+   or tap any number in the list underneath to jump straight to its chart. "Since week 1" follows. */
+const START_ALL = { app: 8, side: 4, energy: 2, waist: 102, sleep: 6.4, steps: 4.1, hba: 6.1 };
+function slides(s){
+  const has = s.data !== 'none', pct = has ? s.pct : s.wPct, ms = metrics(s).filter(x => !x.empty);
+  const W = pct !== null ? [{ k: 'weight', label: 'Weight', weight: true, now: Math.abs(pct), unit: pct < 0 ? 'up' : 'down' }] : [];
+  // Off track, weight is the last chart, never the first.
+  return s.off ? ms.concat(W) : W.concat(ms);
+}
+// One large chart per screen: four weekly points, weeks along the bottom, and last month's value as a dashed line with its number at the side.
+function bigChart(x){
+  const v = ser(x.then, x.now, x.type), n = v.length, W = 320, H = 124, pl = 6, pr = 36, pt = 10, pb = 22, col = x.warn ? 'var(--amber-dot)' : 'var(--green)';
+  let lo = Math.min(...v), hi = Math.max(...v); if (hi === lo){ hi = lo + 1; lo = Math.max(0, lo - 1); }
+  const pad = (hi - lo) * .2; lo = x.type === 'bars' ? 0 : lo - pad; hi += pad;
+  const X = i => pl + (W - pl - pr) * (i + .5) / n, Y = y => pt + (H - pt - pb) * (1 - (y - lo) / (hi - lo));
+  const ticks = Math.abs(Y(x.then) - Y(x.now)) < 14 ? [x.now] : [x.then, x.now];
+  const grid = ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="#B9B1BD" stroke-width="1" stroke-dasharray="${t === x.now ? '0' : '4 4'}" opacity="${t === x.now ? .35 : 1}"/><text x="${W - pr + 6}" y="${(Y(t) + 4).toFixed(1)}" font-size="11" fill="#5B655F">${fmt(t)}</text>`).join('');
+  const labels = v.map((_, i) => `<text x="${X(i).toFixed(1)}" y="${H - 6}" font-size="11" fill="#5B655F" text-anchor="middle">Week ${i + 1}</text>`).join('');
+  let marks;
+  if (x.type === 'bars'){ const bw = (W - pl - pr) / n * .46;
+    marks = v.map((y, i) => { const h = Math.max(3, Y(lo) - Y(y)); return `<rect x="${(X(i) - bw / 2).toFixed(1)}" y="${(Y(lo) - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${col}" opacity="${i === n - 1 ? 1 : .3}"><title>Week ${i + 1}: ${fmt(y)}</title></rect>`; }).join(''); }
+  else { const d = v.map((y, i) => i === 0 ? `M${X(0).toFixed(1)},${Y(y).toFixed(1)}` : x.type === 'step' ? `H${X(i).toFixed(1)}V${Y(y).toFixed(1)}` : `L${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join('');
+    marks = `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${v.map((y, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${i === n - 1 ? 6 : 9}" fill="${i === n - 1 ? col : 'transparent'}" ${i === n - 1 ? 'stroke="#fff" stroke-width="3"' : ''}><title>Week ${i + 1}: ${fmt(y)}</title></circle>`).join('')}`; }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${x.label}, week by week: ${fmt(x.then)} to ${fmt(x.now)}"><line x1="${pl}" x2="${W - pr}" y1="${H - pb}" y2="${H - pb}" stroke="var(--line)" stroke-width="1.5"/>${grid}${marks}${labels}</svg>`;
+}
+function slide(x, s){
+  if (x.weight) return `<p class="hero-num sm">${fmt(x.now)}%<small>${x.unit}</small></p>${chart(s, false, 116)}`;
+  const when = x.k === 'dose' && s.stage !== 'early' ? 'last month' : since(s), body = x.then !== null ? `<p>${x.then === x.now ? `The same as ${when}.` : `${fmt(x.then)} ${when}.`}</p>${x.berries ? berries(...x.berries) : bigChart(x)}` : x.berries ? berries(...x.berries) : '<p>Your first reading. Next month shows the trend.</p>';
+  return `<p class="hero-num sm">${fmt(x.now)}<small>${x.unit}</small></p>${body}${x.note ? `<p class="flag">${x.note}.</p>` : ''}`;
+}
+function monthCard(s){
+  const S = slides(s), get = k => S.find(x => x.k === k), i = Math.max(0, Math.min(S.length - 1, state.ci || 0)), x = S[i];
+  // Three headline numbers. Off track, weight is never one of them.
+  const W = get('weight') ? [`${fmt(get('weight').now)}%`, get('weight').unit] : null, AP = get('app') ? [`${fmt(get('app').now)}/10`, 'food noise'] : null;
+  const ON = ['4 of 4', 'doses on time'], D = [`${fmt(get('dose').now)}mg`, 'dose'];
+  const trio = (s.off ? [ON, D, AP] : [W, AP, ON, D]).filter(Boolean).slice(0, 3);
+  const empty = metrics(s).filter(m => m.empty);
+  // The three headline numbers lead the card, unless a message sits above it: then they move below the chart so the top isn't crowded.
+  const msg = !!leadText(s).cta, trioHtml = `<div class="trio ${msg ? '' : 'top'}">${trio.map(t => `<div><span class="num">${t[0]}</span><span class="quiet">${t[1]}</span></div>`).join('')}</div>`;
+  return `<div class="card mcard">
+    ${msg ? '' : trioHtml}
+    <div class="car" id="car" role="group" aria-label="Chart ${i + 1} of ${S.length}: ${x.label}">
+      <div class="mhead"><button class="mnav" data-act="cprev" aria-label="Previous chart" ${i === 0 ? 'disabled' : ''}>‹</button><p class="mtitle">${x.label}</p><button class="mnav" data-act="cnext" aria-label="Next chart" ${i === S.length - 1 ? 'disabled' : ''}>›</button></div>
+      <div class="slide">${slide(x, s)}</div>
+      <p class="mdots" aria-hidden="true">${S.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</p>
+    </div>
+    ${msg ? trioHtml : ''}
+    </div>
+    <p class="grp">All your numbers</p>
+    <div class="nums">${S.map((m, j) => `<button class="numb" data-act="chart-go" data-i="${j}" aria-pressed="${j === i}"><span>${m.label}</span><span><b>${fmt(m.now)}${m.weight ? '%' : ''}</b> ${m.unit}</span></button>`).join('')}${empty.map(m => `<button class="numb add" data-act="add"><span>${m.label}</span><span>+ Add</span></button>`).join('')}</div>`;
+}
 function full(s){
-  const t = leadText(s), has = s.data !== 'none', w = has ? `${fmt(s.pct)}%` : s.wPct !== null ? (s.wPct >= 0 ? `${fmt(s.wPct)}%` : `+${fmt(-s.wPct)}%`) : '';
-  const status = s.stall || s.slow || s.risk ? '' : s.below ? (s.stage === 'early' ? 'Early days' : '') : s.stage === 'plateau' ? 'Holding' : '';
-  const p = s.data === 'rich' ? pattern(s) : null, ms = metrics(s);
+  const t = leadText(s);
   return `<div class="story"><button class="close" data-act="close" aria-label="Close the report">×</button>
     <main class="pg full" id="screen">
       <div class="top"><p class="k">${s.month} · Month ${s.n}</p><h1 class="lead" id="lead" tabindex="-1">Your report</h1></div>
-      ${t.cta ? `<div class="sum ${t.warm ? 'amber' : ''}"><p class="sumline">${t.warm || `${t.big} ${t.cap}`}</p>${t.fact ? `<p class="sumfact">${t.fact}</p>` : ''}${helpBtn(t.cta)}</div>` : ''}
-      <div class="card wcard"><div class="goalrow"><span><span class="lbl">Weight</span><span class="num">${w ? `${w}<small>${w[0] === '+' ? 'up' : 'down'}</small>` : '<button class="link" data-act="ask">+ Add a weigh-in</button>'}</span></span>${has && status ? `<span class="chip">${status}</span>` : ''}</div>${chart(s, !has, 92)}</div>
-      <p class="grp">How you feel</p><div class="tiles">${ms.slice(0, 4).map(m => tile(m, s)).join('')}</div>
-      <p class="grp">Your body</p><div class="tiles">${ms.slice(4).map(m => tile(m, s)).join('')}</div>
+      ${t.cta ? `<div class="sum ${t.warm && !s.off ? 'amber' : ''}"><p class="sumline">${t.warm || `${t.big} ${t.cap}`}</p>${t.fact && !state.helpSent ? `<p class="sumfact">${t.fact}</p>` : ''}${helpBtn(t.cta)}</div>` : ''}
+      ${monthCard(s)}
       ${goalStrip(s)}
-      ${asks() && !state.qDone ? `<div class="card ask"><span>Three quick questions<small class="quiet" style="display:block">${s.concern ? 'So your care team has the full picture.' : 'They fill in the empty tiles.'}</small></span><button class="link" data-act="ask">Answer</button></div>` : ''}
-      ${p ? `<div class="card"><p class="why">${p[0]}</p>${patternViz(p)}</div><div class="card wcard"><p class="lbl">Since week 1</p>${farRows(s)}</div>` : ''}
-      ${cardNote(s, true)}${!s.concern && tip(s) ? `<div class="card tip"><p class="quiet">One thing to try</p><p><b>${tip(s)[0]}.</b> ${tip(s)[1]}</p></div>` : ''}${pageWorth(s, true)}
+      ${asks() && !state.qDone ? `<div class="card ask"><span>${QS.some(([k]) => state.q[k]) ? 'A couple more questions' : 'Three quick questions'}<small class="quiet" style="display:block">${s.concern ? 'So your care team has the full picture.' : 'They fill in what’s missing.'}</small></span><button class="link" data-act="ask">Answer</button></div>` : ''}
+      ${s.data === 'rich' ? `<div class="card wcard"><p class="lbl">Since week 1</p>${farRows(s)}</div>` : ''}
+      ${cardNote(s, true)}${!s.concern && tip(s) ? `<div class="card tip"><p class="quiet">One thing to try</p><p><b>${tip(s)[0]}.</b> ${tip(s)[1]}</p></div>` : ''}${s.off ? pageWorth(s, true) : ''}
       <button class="btn soft" data-act="open">Replay the story</button>
-    </main></div>${sheet(s)}${tileSheet(s)}`;
+    </main></div>${sheet(s)}`;
 }
+function chartGo(i){ state.ci = Math.max(0, Math.min(slides(sc()).length - 1, i)); render(); }
 function render(){
   const s = sc();
   // Keep the scroll position when the same view re-renders (a tap on the chart or an answer).
   const key = state.opened ? (state.full ? 'full' : state.page) : 'lock', old = $('#screen'), top = old && render._k === key ? old.scrollTop : 0;
   $('#app').innerHTML = !state.opened ? lock(s) : state.full ? full(s) : story(s);
   const scr = $('#screen'); if (scr) scr.scrollTop = top; render._k = key;
-  document.querySelectorAll('.seg-row[data-k]').forEach(el => { const k = el.dataset.k; const off = k === 'goal' && !(state.stage !== 'early' && state.progress === 'on' && state.data !== 'none');
+  document.querySelectorAll('.seg-row[data-k]').forEach(el => { const k = el.dataset.k; const off = (k === 'goal' && !(state.stage !== 'early' && state.progress === 'on' && state.data !== 'none')) || (k === 'progress' && state.stage === 'early');
     el.classList.toggle('wrap', k === 'progress');
-    el.innerHTML = CONTROLS[k].map(([v, l]) => `<label ${off ? 'class="off"' : ''}><input type="radio" name="${k}" value="${v}" ${state[k] === v ? 'checked' : ''} ${off ? 'disabled' : ''}><span>${l}</span></label>`).join(''); });
+    const noW = k === 'progress' && state.data === 'none', cur = k === 'progress' && (off || (noW && state.progress === 'slow')) ? 'on' : state[k];
+    el.innerHTML = CONTROLS[k].map(([v, l]) => { const dis = off || (noW && v === 'slow'); return `<label ${dis ? 'class="off"' : ''}><input type="radio" name="${k}" value="${v}" ${cur === v ? 'checked' : ''} ${dis ? 'disabled' : ''}><span>${l}</span></label>`; }).join(''); });
   const names = pageNames(); if (state.page > names.length - 1) state.page = names.length - 1;
   $('#pages').innerHTML = names.map((p, j) => `<button data-act="page" data-i="${j}" aria-pressed="${state.opened && !state.full && state.page === j}" title="${p}">${j + 1}</button>`).join('') + `<button data-act="full" aria-pressed="${state.opened && state.full}" title="The full report" style="flex:1.6">Full</button>`;
+  $('#why').innerHTML = why(s);
 }
-function freshVisit(){ state.q = {}; state.qSay = null; state.qi = 0; state.qDone = false; state.wPrompt = false; state.wOk = false; state.worth = null; state.chart = false; state.help = null; state.helpSent = null; state.tile = null; }
-function openFull(){ state.opened = true; state.full = true; state.chart = false; render(); const l = $('#lead'); l && l.focus({ preventScroll: true }); }
+function freshVisit(){ state.q = {}; state.qSay = null; state.qi = 0; state.qDone = false; state.wPrompt = false; state.wOk = false; state.worth = null; state.ready = null; state.booked = false; state.chart = false; state.help = null; state.helpSent = null; state.slot = null; state.tile = null; state.ci = 0; }
+function openFull(){ if (QS.every(([k]) => state.q[k])) state.qDone = true; state.opened = true; state.full = true; state.chart = false; render(); const l = $('#lead'); l && l.focus({ preventScroll: true }); }
 function go(i){ const n = pageFns().length; if (i >= n) return openFull(); state.opened = true; state.full = false; state.page = Math.max(0, Math.min(n - 1, i)); state.chart = false; render(); const l = $('#lead'); l && l.focus({ preventScroll: true }); }
-// Every answer is paid back straight away: the next page is built from it.
-function finish(){ state.qDone = true; state.wPrompt = false; state.page = pageFns().length - 1; render(); toast('Your report is updated'); }
+// Every answer is paid back straight away: she lands on her report, built from what she just told us.
+function finish(){
+  const inStory = state.opened && !state.full; state.qDone = true; state.wPrompt = false;
+  // When we're worried she stays in the story, so she still reaches the offer of help. Otherwise she lands on her report.
+  // The questions card has now dropped out, so the same position is the card that followed it.
+  if (inStory && sc().off) go(state.page); else { state.page = 0; openFull(); }
+  toast('Your report is updated');
+}
 // The flywheel: answering this month makes next month's report richer.
 function nextMonth(){
   const did = state.qDone, up = { none: 'light', light: 'rich', rich: 'rich' }[state.data];
@@ -779,24 +992,32 @@ function nextMonth(){
 function closeHelp(){ state.help = null; state.tile = null; render(); const b = $('[data-act="help"]') || $('#lead'); b && b.focus({ preventScroll: true }); }
 document.addEventListener('change', e => { const n = e.target.name; if (CONTROLS[n]){ state[n] = e.target.value; freshVisit(); render._k = null; render(); const r = document.querySelector(`input[name="${n}"]:checked`); r && r.focus(); } });
 document.addEventListener('input', e => { if (e.target.id === 'wt'){ const v = parseFloat(e.target.value); state.q.weight = v >= 40 && v <= 250 ? v : null; state.wOk = false; if (state.wPrompt){ state.wPrompt = false; const c = $('.wcheck'); c && c.remove(); } } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && (state.help || state.tile)) closeHelp(); else if (state.opened && !state.full && !state.help && !state.tile && e.target.tagName !== 'INPUT'){ if (e.key === 'ArrowRight') go(state.page + 1); if (e.key === 'ArrowLeft') go(state.page - 1); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (state.help || state.tile)) closeHelp(); else if (state.opened && state.full && !state.help && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) chartGo((state.ci || 0) + (e.key === 'ArrowRight' ? 1 : -1)); else if (state.opened && !state.full && !state.help && !state.tile && e.target.tagName !== 'INPUT'){ if (e.key === 'ArrowRight') go(state.page + 1); if (e.key === 'ArrowLeft') go(state.page - 1); } });
 // Holding the mic shows it listening; letting go (or a tap, or Enter) hands over what she said.
 document.addEventListener('pointerdown', e => { const m = e.target.closest('.mic'); if (m) m.classList.add('on'); });
+let swipe = null, swiped = false;
+document.addEventListener('pointerdown', e => { swipe = e.target.closest('#car') ? { x: e.clientX, y: e.clientY } : null; });
+document.addEventListener('pointerup', e => { if (!swipe) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5){ swiped = true; setTimeout(() => swiped = false, 0); chartGo((state.ci || 0) + (dx < 0 ? 1 : -1)); } });
 document.addEventListener('click', e => {
+  if (swiped) return;
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
   const a = el.dataset.act, v = el.dataset.v;
   if (a === 'h-scrim' && e.target !== el) return;
   switch (a){
     case 'open': go(0); break;
+    case 'cprev': chartGo((state.ci || 0) - 1); { const b = $('[data-act="cprev"]:not([disabled])') || $('[data-act="cnext"]'); b && b.focus({ preventScroll: true }); } break;
+    case 'cnext': chartGo((state.ci || 0) + 1); { const b = $('[data-act="cnext"]:not([disabled])') || $('[data-act="cprev"]'); b && b.focus({ preventScroll: true }); } break;
+    case 'chart-go': chartGo(+el.dataset.i); { const b = $(`[data-act="chart-go"][data-i="${state.ci}"]`); b && b.focus({ preventScroll: true }); } break;
     case 'next': go(state.page + 1); break;
     case 'back': go(state.page - 1); break;
     case 'page': go(+el.dataset.i); break;
     case 'close': state.opened = false; state.full = false; state.page = 0; render(); break;
     case 'full': openFull(); break;
     case 'tile': state.tile = el.dataset.k; render(); $('.x').focus(); break;
-    case 'ask': case 'add': if (asks() && !state.qDone) go(pageFns().length - 1); else toast('Log it once in the app and it appears here next month'); break;
-    case 'q': state.q[el.dataset.k] = v; state.qi++; if (state.qi === QS.length && state.data !== 'none') finish(); else { render(); const b = $('.pg .opt') || $('#wt'); b && b.focus({ preventScroll: true }); } break;
-    case 'qsay-go': state.page = pageFns().length - 1; // then listen, exactly as on the questions card
+    case 'ask': case 'add': if (asks() && !state.qDone) go(pageNames().indexOf('Questions')); else toast('Log it once in the app and it appears here next month'); break;
+    case 'q': state.q[el.dataset.k] = v; if (QS.every(([k]) => state.q[k])){ state.qi = QS.length; if (state.data !== 'none') finish(); else { render(); const b = $(`[data-act="q"][data-k="${el.dataset.k}"][data-v="${v}"]`); b && b.focus({ preventScroll: true }); } } else { render(); const b = $(`[data-act="q"][data-k="${el.dataset.k}"][data-v="${v}"]`); b && b.focus({ preventScroll: true }); } break;
+    case 'qsay-go': state.page = pageNames().indexOf('Questions'); // then listen, exactly as on the questions card
     case 'qsay': state.qSay = 'listening'; render(); setTimeout(() => { if (state.qSay === 'listening'){ state.qSay = 'confirm'; render(); const b = $('[data-act="qsay-ok"]'); b && b.focus({ preventScroll: true }); } }, 1600); break;
     case 'qsay-ok': HEARD.forEach(([, k, v]) => state.q[k] = v); state.qSay = null; state.qi = QS.length; if (state.data !== 'none') finish(); else { render(); const b = $('#wt'); b && b.focus({ preventScroll: true }); } break;
     case 'qsay-no': state.qSay = null; render(); { const b = $('.pg .opt'); b && b.focus({ preventScroll: true }); } break;
@@ -805,6 +1026,11 @@ document.addEventListener('click', e => {
     case 'w-fix': state.wPrompt = false; render(); $('#wt').focus(); $('#wt').select(); break;
     case 'qdone': if (wImplausible(state.q.weight) && !state.wOk){ state.wPrompt = true; render(); const c = $('.wcheck button'); c && c.focus(); } else finish(); break;
     case 'chart': state.chart = !state.chart; render(); $('[data-act="chart"]').focus({ preventScroll: true }); break;
+    case 'feel': state.worth = v; go(state.page + 1); break;
+    case 'ready': state.ready = v; if (v === 'ask'){ state.help = { step: 0 }; render(); $('.x').focus(); } else { render(); const b = $('[data-act="ready"][data-v="yes"]'); b && b.focus({ preventScroll: true }); } break;
+    case 'book': state.booked = true; render(); { const l = $('#lead'); l && l.focus({ preventScroll: true }); } toast('Review booked'); break;
+    case 'slot': state.slot = v; state.helpSent = 'prescriber'; state.page = 0; openFull(); toast('Booked with Dr Lee'); break;
+    case 'review': state.helpSent = 'prescriber'; state.page = 0; openFull(); toast('Sent to Dr Lee'); break; // asked, confirmed, and on to her report
     case 'worth': state.worth = v; render(); { const b = $(`[data-act="worth"][data-v="${v}"]`); b && b.focus({ preventScroll: true }); } break;
     case 'help': state.help = { step: 0 }; render(); $('.x').focus(); break;
     case 'h-pick': state.help = { step: 1, pick: v }; render(); $('[data-act="h-send"]').focus(); break;
