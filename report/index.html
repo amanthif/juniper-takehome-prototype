@@ -868,7 +868,9 @@ function plan(s){
   if (s.goal && s.goal.reached) P.push(['Goal', cardGoal]);
   if (s.off){
     const done = ['What she’s done', cardDone], ch = changed(s) ? [['What has changed', x => cardChange(x)]] : [];
-    P.push(done, ...ch);
+    // Light data, weight down, nothing else to show: her weight is the one real win we have, so it leads.
+    const lead = s.data === 'light' && s.pct > 0 && !ch.length ? [['Weight', cardWeight]] : [];
+    P.push(...lead, done, ...ch);
     P.push(['One action', cardReview]);
   } else {
     if (s.stage === 'early'){
