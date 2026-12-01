@@ -40,6 +40,9 @@ fieldset.seg legend{font-weight:600;font-size:12px;letter-spacing:.06em;text-tra
 .seg-row input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .seg-row span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;font-weight:500;text-align:center;padding:2px 6px;cursor:pointer;line-height:1.2;font-size:13px}
 .seg-row input:checked+span{background:var(--brand);color:#fff}
+.seg-row span:has(small){flex-direction:column;padding:8px 6px;min-height:64px;height:100%}
+.seg-row span b{font-weight:600}
+.seg-row span small{font-size:11.5px;font-weight:400;opacity:.8;margin-top:2px}
 .seg-row input:focus-visible+span{outline:3px solid var(--accent);outline-offset:1px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .panel h2{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
@@ -137,7 +140,19 @@ fieldset.seg legend{font-weight:600;font-size:12px;letter-spacing:.06em;text-tra
 .talkrow .lbl{flex:1;font-size:14.5px;line-height:1.3}
 .talkrow .lbl b{display:block;color:var(--brand)}
 .talkrow .lbl span{color:var(--muted);font-size:13px}
-.orhold{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
+.composer{display:flex;align-items:center;gap:8px;margin-top:10px}
+.reply-bar .opts+.composer{margin-top:12px}
+.reply-bar>.composer:first-child{margin-top:0}
+.composer input{flex:1;min-width:0;height:44px;border:1.5px solid var(--line);border-radius:22px;padding:0 16px;font:inherit;color:var(--ink);background:var(--surface-2)}
+.composer .send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer}
+.composer input:placeholder-shown~.send{opacity:.35}
+.btn.listen{background:var(--accent)}
+.pulse.sm{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:6px;border-radius:50%;animation:pulse 1.1s ease-in-out infinite}
+.notnow{margin-left:auto;flex:none;white-space:nowrap;font-weight:500;font-size:13.5px;color:var(--muted)}
+.opt.quiet{border-style:dashed;color:var(--muted)}
+.quickfloat{justify-content:flex-start;margin-bottom:12px}
+.quickfloat .opt{min-height:38px;font-size:14px;background:var(--accent-soft);border-color:transparent;color:var(--brand)}
+.looked{align-self:flex-start;font-weight:500;font-size:13.5px;min-height:36px}
 .listening{display:flex;align-items:center;gap:14px;min-height:60px}
 .listening .pulse{flex:none;width:60px;height:60px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;animation:pulse 1.1s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(126,82,184,.45)}50%{box-shadow:0 0 0 14px rgba(126,82,184,0)}}
@@ -251,9 +266,9 @@ body{font-size:15px;line-height:1.5}
       <h1>Pre-emptive Check-In</h1>
 
       <fieldset class="seg"><legend>Scenario</legend><div class="seg-row">
-        <label><input type="radio" name="scenario" value="dose" checked><span>Stalled, feels fine</span></label>
-        <label><input type="radio" name="scenario" value="drift"><span>Gone quiet</span></label>
-        <label><input type="radio" name="scenario" value="noresp"><span>Doing it all, not responding</span></label></div></fieldset>
+        <label><input type="radio" name="scenario" value="dose" checked><span><b>Hidden risk</b><small>Stuck on dose, feels fine</small></span></label>
+        <label><input type="radio" name="scenario" value="drift"><span><b>Gone quiet</b><small>Too little data to tell</small></span></label>
+        <label><input type="radio" name="scenario" value="noresp"><span><b>True stall</b><small>Doing it all, scale not moving</small></span></label></div></fieldset>
 
       <fieldset class="seg" id="sayPick" hidden><legend>When she holds to talk, Sarah says</legend><div class="seg-row">
         <label><input type="radio" name="say" value="busy" checked><span>Fine, just busy</span></label>
@@ -274,57 +289,57 @@ body{font-size:15px;line-height:1.5}
 const band = w => { const k = 1 - Math.exp(-w / 22); return { lo: -10 * k, hi: -22 * k }; };
 const SC = {
   dose: {
-    persona: 'Stalled but feels fine', weeks: 16, flag: 8, churn: 13, churnTxt: 'says “it’s not working” and cancels at renewal',
-    lastWeigh: 8, dose: 2.5, nextDose: 5,
+    persona: 'Hidden risk', weeks: 16, flag: 6, churn: 13, churnTxt: 'says “it’s not working” and cancels at renewal',
+    lastWeigh: 6, dose: 2.5, nextDose: 5,
     pct: w => w <= 4 ? -0.45 * w : -1.8 - 0.12 * (w - 4),
-    recover: w => -2.3 - 0.55 * (w - 8),
+    recover: w => -2.04 - 0.55 * (w - 6),
     signals: [
-      { w: 4, t: 'Step-up to 5mg didn’t happen', s: 'Prescription & orders', k: 'warn' },
+      { w: 4, t: 'Step-up to 5mg didn’t happen', me: 'Still on your starter dose', s: 'Prescription & orders', k: 'warn' },
       { w: 5, t: 'Every dose and weigh-in logged', s: 'App activity', k: 'ok' },
-      { w: 6, t: 'Weight below expected range', s: 'Weigh-ins', k: 'warn' },
-      { w: 7, t: 'Told June “feeling good, no complaints”', s: 'June chat, AI-summarised', k: 'ok' },
-      { w: 8, t: 'Below range for 3 weeks, still on the starter dose', s: 'Weigh-ins & prescription', k: 'warn' },
+      { w: 5, t: 'Told June “feeling good, no complaints”', me: 'You told June you’re feeling good', s: 'June chat', k: 'ok' },
+      { w: 6, t: 'Weight below expected range', me: 'Your weight has been steady', s: 'Weigh-ins', k: 'warn' },
+      { w: 6, t: 'Two weeks past the step-up date, order 3 due in 2 weeks', me: '', s: 'Prescription & orders', k: 'warn' },
     ],
-    notif: ['A quick check-in', 'You’ve been really consistent. Can I ask a few things?'],
-    opener: ['Hi Sarah, it’s June.', 'You’ve been really consistent. Every dose, every weigh-in.', 'I’d like to make sure your dose is still the right one for you. Can I ask a few things?'],
+    notif: ['A quick check-in', 'Six weeks without a missed dose. Can we talk about your dose?'],
+    opener: ['Hi Sarah, it’s June. You haven’t missed a dose or a weigh-in in six weeks.', 'I noticed you’re still on your starter dose, so I wanted to check in.'],
     say: { def: { t: 'Honestly the nausea put me off stepping up. It’s better now, only some days. I thought I was doing fine.', answers: { why: 'nausea', nausea: 'some', feel: 'fine' },
       reply: 'Thank you. That’s really clear, and it helps your prescriber.' } },
     qs: [
-      { k: 'why', q: 'What got in the way of stepping up?', o: [['nausea', 'The nausea put me off'], ['unsure', 'Wasn’t sure I should'], ['forgot', 'Forgot, or ran out']],
-        a: { nausea: 'That makes sense. It’s the most common reason people stay on the starter dose.', unsure: 'That’s a fair question. It’s what your prescriber is for.', forgot: 'That happens. It’s easy to fix.' } },
-      { k: 'nausea', q: 'How’s the nausea now?', o: [['most', 'Most days'], ['some', 'Some days'], ['rare', 'Rarely']],
+      { k: 'why', q: 'What’s kept you on 2.5mg?', o: [['nausea', 'The nausea put me off'], ['unsure', 'Wasn’t sure when to change'], ['forgot', 'Forgot, or ran out']],
+        a: { nausea: 'That makes sense. It’s the most common reason people stay on the starter dose.', unsure: 'That makes sense. Your prescriber can help with the timing.', forgot: 'That happens. It’s easy to fix.' } },
+      { k: 'nausea', q: 'Have you had any nausea?', o: [['most', 'Most days'], ['some', 'Some days'], ['rare', 'Rarely']],
         a: { most: 'I’m sorry, that sounds hard. There are ways to make the next step gentler.', some: 'Okay. Manageable, and worth planning around.', rare: 'Good. Your body has adjusted.' } },
       { k: 'feel', q: 'Honestly, how do you feel about your progress?', o: [['fine', 'I thought it was fine'], ['stuck', 'A bit stuck'], ['frus', 'Frustrated']],
         a: { fine: 'Good. I’d just like to make sure you’re getting the most from it.', stuck: 'Thanks for saying so. Let’s get you moving again.', frus: 'That’s fair. Let’s turn it into a plan today.' } },
     ],
     route: () => 'prescriber',
+    sub: 'Caught early, so it’s a small fix.',
+    cta: () => 'book',
     steps: a => [
-      ['Dr Lee reviews your dose today', 'They already have your answers, so no need to repeat yourself.'],
-      [a.nausea === 'rare' ? 'Step up when your prescriber says go' : 'A gentler plan for nausea', a.nausea === 'rare' ? 'Your next dose could be 5mg.' : 'Smaller meals, slower eating, and options to ease into 5mg.'],
-      ['June checks in again in 2 weeks', 'To make sure the step-up is going smoothly.'],
+      ['A call with Dr Lee about your dose', 'Dr Lee already has your answers, so no need to repeat yourself.'],
+      [a.nausea === 'rare' ? 'A plan for stepping up' : 'A gentler plan for nausea', a.nausea === 'rare' ? 'If Dr Lee agrees, your next dose could be 5mg.' : 'Smaller meals, slower eating, and options to ease into 5mg.'],
+      ['June checks in again in 2 weeks', 'To see how it’s going.'],
     ],
-    caseFlags: ['On 2.5mg for 8 weeks. Step-up due at week 4.', 'Fully adherent: doses and weigh-ins logged', 'Weight below illustrative range since week 6', 'Reports feeling fine'],
+    caseFlags: ['On 2.5mg for 6 weeks. Step-up was due at week 4.', 'Fully adherent: doses and weigh-ins logged', 'Weight now below illustrative range', 'Reports feeling fine'],
     sugg: 'Review titration: consider stepping up to 5mg with a nausea-management plan.',
-    reply: { from: 'Dr Lee', role: 'Prescriber', av: 'L', text: 'Hi Sarah, thanks for checking in. Let’s step you up to 5mg from your next dose. If nausea returns, try smaller meals and avoid rich food on dose day. Message us and we can adjust.' },
-    tracker: [['Next dose', '5mg', true], ['Next check-in', 'In 2 weeks', false]],
   },
   drift: {
-    persona: 'Gone quiet', quiet: true, weeks: 16, flag: 9, churn: 12, churnTxt: 'quietly lapses at renewal, with no reason given',
+    persona: 'Gone quiet', quiet: true, weeks: 16, flag: 7, churn: 12, churnTxt: 'quietly lapses at renewal, with no reason given',
     lastWeigh: 5, dose: 5, nextDose: 5,
     pct: w => -0.62 * w,
-    recover: w => -3.1 - 0.5 * (w - 9),
+    recover: w => -3.1 - 0.5 * (w - 7),
     signals: [
       { w: 5, t: 'App opens down 60%', s: 'App activity', k: 'warn' },
       { w: 6, t: 'Weigh-ins stopped', s: 'App activity', k: 'warn' },
-      { w: 7, t: 'Didn’t reply to coach message', s: 'Messages', k: 'warn' },
-      { w: 8, t: 'No dose logged for 2 weeks', s: 'Treatment tracker', k: 'warn' },
-      { w: 9, t: 'Refill 5 days late', s: 'Orders', k: 'warn' },
+      { w: 6, t: 'Didn’t reply to coach message', s: 'Messages', k: 'warn' },
+      { w: 7, t: 'No dose logged for 2 weeks', s: 'Treatment tracker', k: 'warn' },
+      { w: 7, t: 'Next refill due in 1 week', s: 'Orders', k: 'ok' },
     ],
-    notif: ['How’s it going?', 'No need to log anything. Just checking in.'],
-    opener: ['Hi Sarah, it’s June.', 'I haven’t heard from you in a few weeks. No need to log anything. How’s it going?'],
+    notif: ['Hi Sarah', 'I want to make sure you’re getting the most out of Juniper.'],
+    opener: ['Hi Sarah, it’s June.', 'I haven’t heard from you in a couple of weeks, and I want to make sure you’re getting the most out of Juniper. How are you going?'],
     say: {
       busy: { t: 'I’m fine, just flat out with work. I’m still taking it every week, I just don’t log it. My jeans are looser, actually.', answers: { why: 'busy', doses: 'yes', help: 'remind' }, extra: [['win', 'New win', 'Clothes fitting looser']],
-        reply: 'That’s good to hear. Looser jeans is real progress, so I’ve added it to your wins. You don’t need to log every dose.' },
+        reply: 'That’s good to hear. Looser jeans is real progress, so I’ve added it to your wins.' },
       scale: { t: 'Honestly I stopped weighing in because it wasn’t moving and it was getting me down. I’m still taking my doses.', answers: { why: 'doubt', doses: 'yes', help: 'coach' }, extra: [['scale', 'Noted', 'Avoiding the scale']],
         reply: 'Thank you for telling me. Lots of people step off the scale when it slows down. You don’t need to weigh in for us to help.' },
       side: { t: 'I’ve felt sick most days, so I skipped the last two. I didn’t know who to tell.', answers: { why: 'side', doses: 'some', help: 'coach' }, extra: [['side', 'Noted', 'Nausea most days']],
@@ -335,38 +350,38 @@ const SC = {
         a: { busy: 'That’s normal. Let’s make it easier to fit in.', side: 'Thanks for telling me. Side effects can be fixed, and you don’t have to push through alone.', cost: 'Thanks for being upfront. Our support team can walk you through your options.', doubt: 'That’s a common feeling at this point. Let’s look at it properly.' } },
       { k: 'doses', q: 'Have you been taking your doses?', o: [['yes', 'Yes, just not logging'], ['some', 'Missed a couple'], ['stopped', 'I’ve stopped for now']],
         a: { yes: 'Good. That’s the part that matters most.', some: 'Okay. One or two missed doses is easy to recover from.', stopped: 'Thanks for telling me. Please don’t restart on your own. A prescriber will tell you the safest way back in.' } },
-      { k: 'help', q: 'What would help most right now?', o: [['remind', 'A reminder that fits my week'], ['coach', 'A quick chat with a coach'], ['ok', 'Nothing, I’m okay']],
+      { k: 'help', q: 'What would help most right now?', o: [['remind', 'A reminder that fits my week'], ['coach', 'To talk to my health coach'], ['ok', 'Nothing, I’m okay']],
         a: { remind: 'Easy. Let’s set it up.', coach: 'I’ll line that up.', ok: 'Okay. I’ll keep an eye out, just in case.' } },
     ],
     route: a => (a.doses === 'stopped' || a.why === 'side') ? 'prescriber' : 'coach',
+    sub: 'No catching up to do. Just the one thing that helps.',
+    cta: a => (a.doses === 'stopped' || a.why === 'side') ? 'book' : a.help === 'remind' ? 'remind' : a.help === 'coach' ? 'coach' : 'none',
     steps: a => {
       const s = [];
-      if (a.doses === 'stopped' || a.why === 'side') s.push(['A prescriber reviews today', 'They’ll tell you the safest way to continue. They already have your answers.']);
-      else s.push(['Priya, your coach, messages you today', 'A 10-minute chat to make treatment fit your week.']);
+      if (a.doses === 'stopped' || a.why === 'side') s.push(['A call with Dr Lee', 'They’ll tell you the safest way to continue. They already have your answers.']);
+      else if (a.help === 'coach') s.push(['Time with Priya, your health coach', 'A chat now or a call later, whichever suits you.']);
       if (a.why === 'cost') s.push(['Support team shares your plan options', 'No pressure. Just so you know what’s possible.']);
       if (a.x_win) s.unshift(['Added to your wins: clothes fitting looser', 'It’s on your home screen now.']);
-      if (a.x_scale){ s.unshift(['Weigh-in reminders paused for 2 weeks', 'Weigh in when you feel like it. Nothing is lost.']); s.push(['Here’s what to expect at week 9', 'Your coach will show you where most people are at this point, and what usually changes after the next dose step.']); }
-      s.push([a.help === 'remind' ? 'Dose reminder set: Sundays, 7pm' : 'A gentle reminder on dose day', 'You can change it any time.']);
+      if (a.x_scale){ s.unshift(['Weigh-in reminders paused for 2 weeks', 'Weigh in when you feel like it. Nothing is lost.']); }
+      s.push([a.help === 'remind' ? 'A dose reminder: Sundays, 7pm' : 'A gentle reminder on dose day', 'You can change it any time.']);
       s.push(['June checks in again in 2 weeks', 'Just to see how it’s going.']);
       return s;
     },
-    caseFlags: ['Quiet since week 5 (opens, weigh-ins, messages)', 'No dose logged for 2 weeks', 'Refill 5 days late'],
+    caseFlags: ['Quiet since week 5 (opens, weigh-ins, messages)', 'No dose logged for 2 weeks', 'Refill due next week'],
     sugg: 'Re-engage via coach; prescriber review if doses have stopped or side effects are reported.',
-    reply: { from: 'Priya', role: 'Coach', av: 'P', text: 'Hi Sarah. I’m glad you replied. I’ve set your dose reminder for Sunday at 7pm, and we have a 10-minute chat on Thursday. Small steps.' },
-    tracker: [['Dose reminder', 'Sun, 7pm', true], ['Coach chat', 'Thursday', true]],
   },
   noresp: {
-    persona: 'True non-responder', weeks: 20, flag: 14, churn: 18, churnTxt: 'decides the medicine doesn’t work for her and cancels',
-    lastWeigh: 14, dose: 10, nextDose: 10,
+    persona: 'True stall', weeks: 20, flag: 12, churn: 18, churnTxt: 'decides the medicine doesn’t work for her and cancels',
+    lastWeigh: 12, dose: 7.5, nextDose: 10,
     pct: w => w <= 7 ? -0.4 * w : -2.8 - 0.03 * (w - 7),
-    recover: w => -3.0 - 0.45 * (w - 14),
+    recover: w => -2.95 - 0.45 * (w - 12),
     signals: [
       { w: 4, t: 'Step-up to 5mg on schedule', s: 'Prescription & orders', k: 'ok' },
       { w: 8, t: 'Step-up to 7.5mg on schedule', s: 'Prescription & orders', k: 'ok' },
-      { w: 10, t: 'Weight flat for 3 weeks', s: 'Weigh-ins', k: 'warn' },
-      { w: 12, t: 'Food noise unchanged at check-in (8/10)', s: 'Monthly check-in', k: 'warn' },
-      { w: 13, t: 'Below expected range at full dose', s: 'Weigh-ins', k: 'warn' },
-      { w: 14, t: 'Asked June “is this normal?”', s: 'June chat, AI-summarised', k: 'warn' },
+      { w: 10, t: 'Weight flat for 3 weeks', me: 'Your weight has been steady', s: 'Weigh-ins', k: 'warn' },
+      { w: 11, t: 'Below expected range at 7.5mg', me: '', s: 'Weigh-ins', k: 'warn' },
+      { w: 12, t: 'Food noise unchanged since her starting point (8/10)', me: 'Food noise about the same as when you started', s: 'Monthly check-in', k: 'warn' },
+      { w: 12, t: 'Asked June “is this normal?”', me: 'You asked June “is this normal?”', s: 'June chat', k: 'warn' },
     ],
     notif: ['You’ve done everything right', 'I’d like your prescriber to take a proper look at your plan.'],
     say: { def: { t: 'My appetite’s about the same as before. No new medications. I’m a bit stuck, to be honest.', answers: { appetite: 'same', meds: 'no', feel: 'stuck' },
@@ -381,15 +396,15 @@ const SC = {
         a: { fine: 'Glad to hear it. Let’s make sure your effort pays off.', stuck: 'That’s understandable. Let’s find a way forward.', frus: 'That’s fair, after this much effort. Let’s get you answers.' } },
     ],
     route: () => 'prescriber',
+    sub: 'You’re doing your part. We’re here to help you get the most out of this.',
+    cta: () => 'book',
     steps: a => [
-      ['Dr Lee reviews your whole history', 'Including whether a different medication might suit you better. Some people simply respond better to another option.'],
-      [a.meds === 'yes' ? 'Medication check' : 'A 10-minute call to talk it through', a.meds === 'yes' ? 'Your prescriber will check how your other medicine fits.' : 'So you can ask questions and decide together.'],
+      ['A call with Dr Lee about your options', 'Including whether a higher dose or a different medication might suit you better.'],
+      [a.meds === 'yes' ? 'A check of your other medicine' : 'Your whole history, reviewed first', a.meds === 'yes' ? 'Dr Lee will look at how it fits with this one.' : 'So the call starts with answers, not questions.'],
       ['June checks in again in 2 weeks', 'Whatever you decide, you won’t be left waiting.'],
     ],
-    caseFlags: ['Adherent: all doses and step-ups on schedule', 'At 10mg: weight below illustrative range, flat for 7 wks', 'Food noise unchanged (8/10)'],
-    sugg: 'Review response at full dose. Discuss options, including switching medication. Reconcile other medications.',
-    reply: { from: 'Dr Lee', role: 'Prescriber', av: 'L', text: 'Hi Sarah. I’ve looked at everything, and you’ve been very consistent. Some people respond better to a different medication. I think it’s worth talking through, so I’ve booked us a 10-minute call for Thursday.' },
-    tracker: [['Prescriber call', 'Thursday', true], ['Next check-in', 'In 2 weeks', false]],
+    caseFlags: ['Adherent: all doses and step-ups on schedule', 'At 7.5mg: weight below illustrative range, flat for 5 wks', 'Food noise unchanged since starting point (8/10)'],
+    sugg: 'Review response at 7.5mg. Discuss options, including the next step up or switching medication. Reconcile other medications.',
   },
 };
 
@@ -447,7 +462,7 @@ function chart(){
 function renderTimeline(){
   const s = S(), w = state.week, warnOn = s.signals.filter(x => x.w <= w && x.k === 'warn').length, fired = w >= s.flag;
   const status = state.stage === 'closed' ? `<div class="status fire"><strong>Acted at week ${s.flag},</strong> ${s.churn - s.flag} weeks before she’d likely have ${s.churnTxt}.</div>`
-    : fired ? `<div class="status fire"><strong>Threshold crossed:</strong> ${warnOn} early signals together. The check-in goes out now, while Sarah still feels fine.</div>`
+    : fired ? `<div class="status fire"><strong>Threshold crossed:</strong> ${warnOn} early signals together. The check-in goes out now, before she decides it isn’t working.</div>`
     : `<div class="status">${warnOn ? `<strong>Week ${w}:</strong> ${warnOn} early signal${warnOn > 1 ? 's' : ''}. None alarming on ${warnOn > 1 ? 'their' : 'its'} own.` : `<strong>Week ${w}:</strong> nothing unusual yet.`} Sarah’s app looks normal to her.</div>`;
   $('#timeline').innerHTML = `<h2>Sarah’s weeks, as we see them <span class="tag ${fired ? 'fire' : ''}">${fired ? 'Check-in sent' : 'Watching'}</span></h2>
     <div class="player"><button class="play" data-act="play" aria-label="${state.playing ? 'Pause' : 'Play the weeks'}">${state.playing ? I.pause : I.play}</button>
@@ -465,10 +480,10 @@ function renderCase(){
   }
   const a = c ? c.answers : {};
   const route = c && c.done ? s.route(a) : null;
-  const tag = st === 'closed' ? '<span class="tag ok">Actioned</span>' : c && c.sent ? '<span class="tag fire">In review queue</span>' : '<span class="tag">Drafting</span>';
+  const tag = st === 'closed' ? '<span class="tag ok">Actioned</span>' : c && c.sent ? `<span class="tag fire">${c.slot ? 'Booked' : 'Done'}</span>` : '<span class="tag">Drafting</span>';
   const ans = s.qs.map(q => `<tr><td>${q.q.replace(/\?.*$/, '?')}</td><td>${a[q.k] ? esc(q.o.find(o => o[0] === a[q.k])[1]) : '<span class="muted">Waiting…</span>'}</td></tr>`).join('');
-  $('#case').innerHTML = `<h2>${route === 'coach' ? 'Coach case' : 'Prescriber case'} ${tag}</h2>
-    <table><tr><td>User</td><td>Sarah M. · week ${s.flag} · ${s.dose}mg</td></tr><tr><td>Why flagged</td><td>${s.caseFlags.map(esc).join('<br>')}</td></tr>${c && c.said ? `<tr><td>In her words</td><td>“${esc(c.said)}”</td></tr>` : ''}${ans}</table>
+  $('#case').innerHTML = `<h2>${route === 'coach' ? 'Health coach case' : 'Prescriber case'} ${tag}</h2>
+    <table><tr><td>User</td><td>Sarah M. · week ${s.flag} · ${s.dose}mg</td></tr><tr><td>Why flagged</td><td>${s.caseFlags.map(esc).join('<br>')}</td></tr>${c && c.sent ? `<tr><td>Next step</td><td>${esc(outcome()[0])}${c.slot ? ' · ' + esc(c.slot) : ''}</td></tr>` : ''}${c && c.said ? `<tr><td>In her words</td><td>“${esc(c.said)}”</td></tr>` : ''}${ans}</table>
     <div class="sugg"><b>For consideration</b>${esc(s.sugg)}</div>
     <p class="small muted" style="margin:8px 0 0;font-size:12px">Drafted by June from records and answers. Prompts, not orders. Clinical decisions rest with the prescriber.</p>`;
 }
@@ -482,15 +497,15 @@ const floatbar = () => '<div style="height:44px"></div>';
 function doseAt(w){
   if (state.scenario === 'dose') return 2.5;          // step-up never happened
   if (state.scenario === 'drift') return 5;
-  return w < 4 ? 2.5 : w < 8 ? 5 : w < 12 ? 7.5 : 10; // on schedule
+  return w < 4 ? 2.5 : w < 8 ? 5 : 7.5; // on schedule
 }
 function todayScreen(){
   const s = S(), w = state.week, sc = state.scenario, dose = doseAt(w);
   // The same home screen as Non-Scale Victories. Nothing on it tells her anything is off: the expected range lives on our side of the screen, never hers.
-  const lg = state.logged || {}, quiet = sc === 'drift' && w >= 8 && !state.logged;
+  const lg = state.logged || {}, quiet = sc === 'drift' && w >= 6 && !state.logged;
   const lead = state.logged ? ['Thanks. That’s logged.', 'June saved it for you, so there’s nothing to fill in.'] : quiet ? ['Change builds while your dose is increasing.', 'Nothing new since your last visit.']
-    : sc === 'noresp' && w >= 4 ? [`You’ve stepped up to ${dose}mg.`, 'Right on schedule. Each step brings you closer to your full dose.']
-    : [w > 1 ? `You haven’t missed a dose in ${w} weeks.` : 'You’ve taken your first dose.', `You’re on ${dose}mg, right on schedule.`];
+    : sc === 'noresp' && w >= 4 ? [`You’ve stepped up to ${dose}mg.`, 'Right on schedule.']
+    : [w > 1 ? `You haven’t missed a dose in ${w} weeks.` : 'You’ve taken your first dose.', sc === 'dose' ? `You’re on ${dose}mg, your starter dose.` : `You’re on ${dose}mg, right on schedule.`];
   const weighed = w <= s.lastWeigh || !!lg.weight, lost = lg.weight ? (92 - QUICK.kg) / 92 * 100 : -s.pct(w);
   const pts = []; for (let i = 0; i <= Math.min(w, s.lastWeigh); i++) pts.push(-s.pct(i)); if (lg.weight) pts.push(lost);
   const status = !weighed ? 'No weigh-in this week' : pts.length < 2 || pts[pts.length - 1] - pts[pts.length - 2] > .08 ? 'Down this week' : 'Steady this week';
@@ -512,12 +527,12 @@ const QUICK = { kg: 88.4, t: 'I’m 88.4 kilos this morning. I’ve taken every 
 function quickSheet(){
   const q = state.quick; if (!q) return '';
   let body;
-  if (q.listening) body = `<div class="listening" role="status" style="margin-top:14px"><span class="pulse">${I.mic}</span><span><b>Listening</b><span>Let go to send</span></span></div>`;
-  else if (q.heard) body = `<p class="said">“${QUICK.t}”</p><p class="small muted" style="margin:14px 0 8px">Here’s what I heard. Tap anything that’s wrong to remove it.</p>
+  if (q.listening) body = `<div class="btn listen" style="margin-top:14px;cursor:default" role="status"><span class="pulse sm">${I.mic}</span>Listening…</div>`;
+  else if (q.heard) body = `<p class="said">“${QUICK.t}”</p><p class="small muted" style="margin:14px 0 8px">Here’s what I heard. Remove anything that’s wrong.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px">${q.heard.map(k => `<button class="hchip" data-act="q-x" data-k="${k}" aria-label="Remove ${QUICK.chips[k][1]}"><small>${QUICK.chips[k][0]}</small>${QUICK.chips[k][1]} ×</button>`).join('')}</div>
     <button class="btn" data-act="q-ok" ${q.heard.length ? '' : 'disabled'}>Log it</button>`;
   else body = `<p class="small muted">No forms. Say it in a sentence and I’ll log it for you.</p>
-    <div class="talkrow" style="margin-top:16px">${talkBtn()}<span class="lbl"><b>Hold to talk</b><span>Your weight, your doses, how you’ve felt</span></span></div>`;
+    <div class="talkrow" style="margin-top:16px">${talkBtn()}<span class="lbl"><b>Talk to June</b><span>Your weight, your doses, how you’ve felt</span></span></div>`;
   return `<div class="scrim" data-act="q-scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="q-t"><button class="x" data-act="q-close" aria-label="Close">×</button><h3 class="sheet-t" id="q-t">Tell June how your week went</h3>${body}</div></div>`;
 }
 function lockScreen(){
@@ -528,30 +543,36 @@ function lockScreen(){
       <b>${esc(s.notif[0])}</b><span class="m">${esc(s.notif[1])}</span></button></div>`;
 }
 
-function newChat(){ return { log: S().opener.map(t => ({ who: 'june', t })), step: -1, answers: {}, opts: [], typing: false, listening: false, heard: null, said: null, done: false, sent: false }; }
+function newChat(){
+  const s = S(), q = s.qs[0];
+  const c = { log: s.opener.map(t => ({ who: 'june', t })), step: 0, answers: {}, opts: q.o, typing: false, listening: false, heard: null, said: null, done: false, sent: false, later: false, looked: false };
+  if (!s.quiet) c.log.push({ who: 'june', t: q.q }); // Gone quiet: June's opening line is already the question
+  return c;
+}
 const script = () => { const s = S(); return s.say[state.say] || s.say.def; };
-const talkBtn = small => `<button class="talk ${small ? 'sm' : ''}" data-talk aria-label="Tap to answer with buttons. Hold to talk to June.">${I.mic}</button>`;
+const talkBtn = small => `<button class="talk ${small ? 'sm' : ''}" data-talk aria-label="Talk to June">${I.mic}</button>`;
+const sendIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 function replyBar(c){
-  const guard = '<p class="guard">June is an AI assistant. Clinical decisions are made by your care team.</p>';
-  if (c.listening) return `<div class="reply-bar"><div class="listening" role="status"><span class="pulse">${I.mic}</span><span><b>Listening</b><span>Let go to send</span></span></div></div>`;
+  if (c.listening) return `<div class="reply-bar"><div class="btn listen" style="margin:0;cursor:default" role="status"><span class="pulse sm">${I.mic}</span>Listening…</div></div>`;
   if (c.done) return `<div class="reply-bar"><button class="btn" style="margin:0" data-act="to-plan">See the plan</button></div>`;
-  if (c.typing || c.heard) return `<div class="reply-bar">${guard.replace('margin:8px 0 0', '')}</div>`;
-  // Before the first answer: one button. Tap for quick answers, hold to say it.
-  if (c.step < 0) return `<div class="reply-bar"><div class="talkrow">${talkBtn()}<span class="lbl"><b>Tap to answer</b><span>or hold to talk to June</span></span>${c.step === -1 ? '<button class="opt" data-act="chat" data-v="later">Not now</button>' : ''}</div>${guard}</div>`;
-  return `<div class="reply-bar"><div class="opts" role="group" aria-label="Reply options">${c.opts.map(o => `<button class="opt" data-act="chat" data-v="${o[0]}">${esc(o[1])}</button>`).join('')}</div>
-    <div class="orhold">${talkBtn(true)}<span>or hold to say the rest</span></div>${guard}</div>`;
+  if (c.typing || c.heard) return '';
+  // Talk leads, typing sits right under it. Quick answers sit just above, for the first Hidden risk question only.
+  const first = state.scenario === 'dose' && c.step === 0 && !c.later && !Object.keys(c.answers).length;
+  const quick = first ? `<div class="opts quickfloat" role="group" aria-label="Quick answers">${c.opts.map(o => `<button class="opt" data-act="chat" data-v="${o[0]}">${esc(o[1])}</button>`).join('')}</div>` : '';
+  return `<div class="reply-bar">${quick}<button class="btn" style="margin:0" data-talk>${I.mic}<span style="margin-left:8px">Talk to June</span></button>
+    <div class="composer"><label class="sr-only" for="msg">Type a message to June</label><input id="msg" type="text" placeholder="or type here" autocomplete="off" enterkeyhint="send"><button class="send" data-act="type-send" aria-label="Send">${sendIcon}</button></div></div>`;
 }
 function chatScreen(){
   const c = state.chat; let out = '', last = null;
   for (const m of c.log){
     if ((m.who === 'june' || m.who === 'heard') && last !== 'june') out += `<div class="june-tag"><span class="june-av" aria-hidden="true">J</span>June</div>`;
-    if (m.who === 'noticed') out += noticedCard();
+    if (m.who === 'noticed') out += c.looked ? noticedCard() : '<button class="link-btn looked" data-act="looked">See what we looked at</button>';
     else if (m.who === 'heard') out += heardCard(m.h);
     else out += `<div class="msg ${m.who} ${m.voice ? 'voice' : ''}"><span class="sr-only">${m.who === 'june' ? 'June: ' : 'You: '}</span>${esc(m.t)}</div>`;
-    last = m.who === 'heard' ? 'june' : m.who;
+    last = (m.who === 'heard' || m.who === 'noticed') ? 'june' : m.who;
   }
   if (c.typing) out += `<div class="msg june typing" aria-label="June is typing"><i></i><i></i><i></i></div>`;
-  return `<header class="row" style="padding:52px 12px 6px;gap:6px"><button class="fbtn" style="box-shadow:none;background:none;padding:0;width:44px" data-act="back-lock" aria-label="Back">${I.back}</button><div><div style="font-weight:600">June</div><div class="small muted" style="font-size:12px">Care team assistant</div></div></header>
+  return `<header class="row" style="padding:52px 12px 6px;gap:6px"><button class="fbtn" style="box-shadow:none;background:none;padding:0;width:44px" data-act="back-lock" aria-label="Back">${I.back}</button><div><div style="font-weight:600">June</div><div class="small muted" style="font-size:12px">AI assistant. Your care team makes clinical decisions.</div></div>${c.step === 0 && !c.later && !c.done && !c.typing && !c.heard && !Object.keys(c.answers).length ? '<button class="link-btn notnow" data-act="chat" data-v="later">Not now</button>' : ''}</header>
     <main class="screen" id="screen"><div class="chat" aria-live="polite">${out}</div></main>${replyBar(c)}`;
 }
 // What June picked up from what Sarah said. She can remove anything that's wrong before it's saved.
@@ -559,7 +580,7 @@ function heardCard(h){
   const c = state.chat, s = S(), live = c.heard === h;
   const chips = h.keys.map(k => { const q = s.qs.find(x => x.k === k); return `<button class="hchip" ${live ? `data-act="unhear" data-k="${k}" aria-label="Remove: ${esc(q.o.find(o => o[0] === h.answers[k])[1])}"` : 'disabled'}><small>${esc(q.q.replace(/\?.*$/, '?'))}</small>${esc(q.o.find(o => o[0] === h.answers[k])[1])}${live ? ' ×' : ''}</button>`; })
     .concat(h.extra.map(([id, tag, t]) => `<button class="hchip ${id === 'win' ? 'win' : ''}" ${live ? `data-act="unhear-x" data-k="${id}" aria-label="Remove: ${esc(t)}"` : 'disabled'}><small>${esc(tag)}</small>${esc(t)}${live ? ' ×' : ''}</button>`));
-  return `<div class="heard"><h4>Here’s what I heard</h4><p class="small muted" style="margin:0">${live ? 'Tap anything I got wrong to remove it.' : 'Saved, so you won’t need to repeat it.'}</p>
+  return `<div class="heard"><h4>Here’s what I heard</h4><p class="small muted" style="margin:0">${live ? 'Have I got that right? Remove anything that’s wrong.' : 'Saved, so you won’t need to repeat it.'}</p>
     <div class="chips">${chips.join('') || '<span class="small muted">Nothing kept.</span>'}</div>
     ${live ? `<button class="btn" style="margin:12px 0 0" data-act="heard-ok">That’s right</button>` : ''}</div>`;
 }
@@ -569,58 +590,74 @@ function nextQuestion(){
   const c = state.chat, s = S();
   while (c.step < s.qs.length && c.answers[s.qs[c.step].k] !== undefined) c.step++;
   if (c.step < s.qs.length){ const q = s.qs[c.step]; c.log.push({ who: 'june', t: q.q }); c.opts = q.o; }
-  else { c.opts = []; c.done = true; c.log.push({ who: 'june', t: 'Thank you, Sarah. That’s everything I need. Here’s what happens next.' }); }
+  else { c.opts = []; c.done = true; c.log.push({ who: 'june', t: 'That’s everything I need, Sarah. Here’s what happens next.' }); }
 }
 function chatAnswer(v){
   const c = state.chat, s = S(); if (c.typing || c.heard) return;
-  if (v === 'go'){ c.typing = true; render(); setTimeout(() => { c.typing = false; if (!s.quiet) c.log.push({ who: 'noticed' }); c.step = 0; nextQuestion(); render(); }, pause()); return; }
   const label = v === 'later' ? 'Not right now' : (c.opts.find(o => o[0] === v) || [, v])[1];
   c.log.push({ who: 'me', t: label }); c.opts = []; c.typing = true; render();
   setTimeout(() => {
     c.typing = false;
-    if (v === 'later'){ c.log.push({ who: 'june', t: 'No problem at all. I’ll check back tomorrow, or come back here whenever suits you.' }); c.step = -2; render(); return; }
+    if (v === 'later'){ c.log.push({ who: 'june', t: 'No problem at all. I’ll check back tomorrow, or message me here whenever suits you.' }); c.later = true; render(); return; }
     const q = s.qs[c.step]; c.answers[q.k] = v; c.log.push({ who: 'june', t: q.a[v] }); c.step++;
     nextQuestion(); render();
   }, pause());
 }
-// Hold to talk: one sentence in her own words answers everything still open (scripted, not a live model).
+// Talk to June: one sentence in her own words answers everything still open (scripted, not a live model).
 function startTalk(){ if (state.quick){ if (!state.quick.listening && !state.quick.heard){ state.quick.listening = true; render(); } return; } const c = state.chat; if (!c || c.typing || c.heard || c.done || c.listening) return; c.listening = true; render(); }
 function endTalk(){
   if (state.quick){ if (state.quick.listening){ state.quick.listening = false; state.quick.heard = Object.keys(QUICK.chips); render(); } return; }
-  const c = state.chat, s = S(); if (!c || !c.listening) return;
-  const sc = script(), keys = s.qs.map(q => q.k).filter(k => c.answers[k] === undefined && sc.answers[k] !== undefined);
-  c.listening = false; c.said = sc.t; c.opts = []; c.log.push({ who: 'me', t: sc.t, voice: true }); c.typing = true; render();
+  const c = state.chat; if (!c || !c.listening) return;
+  c.listening = false; said(sc0 => sc0.t, true);
+}
+function said(text, voice){
+  const c = state.chat, s = S(), sc = script(), t = text(sc);
+  const keys = s.qs.map(q => q.k).filter(k => c.answers[k] === undefined && sc.answers[k] !== undefined);
+  c.said = t; c.opts = []; c.log.push({ who: 'me', t, voice }); c.typing = true; render();
   setTimeout(() => { c.typing = false; c.heard = { keys, answers: sc.answers, extra: (c.heardOnce ? [] : sc.extra || []).slice(), reply: sc.reply }; c.heardOnce = true; c.log.push({ who: 'heard', h: c.heard }); render(); }, pause() + 300);
 }
 function heardOk(){
   const c = state.chat, h = c.heard; if (!h) return;
   h.keys.forEach(k => c.answers[k] = h.answers[k]); h.extra.forEach(([id]) => c.answers['x_' + id] = true);
   c.heard = null; c.typing = true; render();
-  setTimeout(() => { c.typing = false; c.log.push({ who: 'june', t: h.reply }); if (c.step < 0) c.step = 0; nextQuestion(); render(); }, pause());
+  setTimeout(() => { c.typing = false; c.log.push({ who: 'june', t: h.reply }); if (c.step < 0) c.step = 0; nextQuestion(); if (c.done){ c.log.pop(); c.log[c.log.length - 1].t = h.reply + ' Here’s what happens next.'; } render(); }, pause());
 }
 function noticedCard(){
-  const s = S(), sig = s.signals.filter(x => x.w <= s.flag);
+  const s = S(), sig = s.signals.filter(x => x.w <= s.flag && x.me !== '');
   return `<div class="noticed"><h4>What we noticed</h4><p class="small muted" style="margin:0">Here’s what we looked at.</p>
-    <ul>${sig.map(x => `<li><span class="d ${x.k === 'ok' ? 'ok' : ''}"></span><span>${esc(x.t)}<small>Week ${x.w} · ${esc(x.s)}</small></span></li>`).join('')}</ul></div>`;
+    <ul>${sig.map(x => `<li><span class="d ${x.k === 'ok' ? 'ok' : ''}"></span><span>${esc(x.me || x.t)}<small>Week ${x.w} · ${esc(x.s)}</small></span></li>`).join('')}</ul></div>`;
+}
+const SLOTS = ['Tomorrow, 12:30pm', 'Wednesday, 8:00am', 'Wednesday, 5:30pm']; // the same three as the Monthly Progress Report
+const REMIND = 'Sundays, 7pm';
+function outcome(){ // what her one action set up: [title, detail, note, tracker label]
+  const c = state.chat, k = c.cta;
+  return k === 'book' ? ['Your call with Dr Lee', c.slot, 'Dr Lee has your answers and what we noticed, so you won’t need to repeat yourself.', 'Prescriber call']
+    : k === 'coach' ? ['Your call with Priya', c.slot, 'Ten minutes to make treatment fit your week.', 'Health coach call']
+    : k === 'chat' ? ['Your chat with Priya', 'Open now', 'She’s seen your answers, so you can pick up from here.', 'Health coach chat']
+    : k === 'remind' ? ['Dose reminder set', REMIND, 'You can change it any time.', 'Dose reminder']
+    : ['Nothing you need to do', 'All okay', 'June checks in again in 2 weeks.', 'Status'];
 }
 function planScreen(){
-  const s = S(), a = state.chat.answers, route = s.route(a), sent = state.chat.sent;
-  const who = route === 'prescriber' ? 'your prescriber' : 'your coach';
+  const s = S(), c = state.chat, a = c.answers, k = s.cta(a), sent = c.sent;
+  const slots = SLOTS.map(t => `<button class="btn soft" style="margin-top:8px" data-act="slot" data-v="${t}">${t}</button>`).join('');
+  const action = k === 'book' ? `<div class="card"><h3>Book a time with Dr Lee</h3><p class="small muted" style="margin:0">They’ll see your answers, so you won’t have to repeat yourself.</p>${slots}</div>`
+    : k === 'coach' ? `<div class="card"><h3>Talk to Priya, your health coach</h3><p class="small muted" style="margin:0">She’s seen your answers, so you can pick up from here.</p>${c.call ? slots : `<button class="btn" style="margin-top:12px" data-act="act" data-v="chat">Chat with Priya now</button><button class="btn soft" style="margin-top:8px" data-act="call">Book a call</button>`}</div>`
+    : k === 'remind' ? `<button class="btn" data-act="act" data-v="remind">Set my reminder for ${REMIND}</button>`
+    : `<button class="btn" data-act="act" data-v="none">That’s all for now</button>`;
+  const o = sent ? outcome() : null;
   return `<main class="screen" id="screen"><div class="row" style="padding:52px 12px 0"><button class="fbtn" style="box-shadow:none;background:none;padding:0;width:44px" data-act="back-chat" aria-label="Back to chat">${I.back}</button></div><div class="pad">
-    <h2 class="hello" style="margin-top:4px">Here’s the plan</h2><p class="sub">Caught early, so it’s a small fix.</p>
+    <h2 class="hello" style="margin-top:4px">Here’s the plan</h2><p class="sub">${s.sub}</p>
+    ${sent ? `<div class="sent" role="status"><b>${o[0]}${o[1] !== 'All okay' ? ': ' + o[1] : ''}</b>${o[2]}</div><button class="btn soft" data-act="skip">See her Care tab</button>` : action}
+    <p class="small muted" style="margin:18px 2px 0">What happens next</p>
     <div class="card"><ol class="steps">${s.steps(a).map(x => `<li><span><b>${esc(x[0])}</b><span>${esc(x[1])}</span></span></li>`).join('')}</ol></div>
-    ${sent ? `<div class="sent" role="status"><b>Sent to ${who}</b>They can see your answers and what we noticed. You’ll get a message here.</div>
-      <button class="btn soft" data-act="skip">See the next day</button>`
-      : `<button class="btn" data-act="send">Send to ${who}</button><p class="small muted" style="text-align:center;margin:8px 0 0">They’ll see your answers, so you won’t have to repeat yourself.</p>`}
   </div></main>`;
 }
 
 function closedScreen(){
-  const s = S(), r = s.reply;
+  const o = outcome();
   return `<main class="screen" id="screen">${floatbar()}<div class="pad">
     <h2 class="hello">Care</h2>
-    <div class="card"><div class="inbox"><span class="av">${r.av}</span><div><div class="who">${r.from} · ${r.role}</div><div class="when">Today, 9:40am · re: your check-in</div><p>${esc(r.text)}</p></div></div></div>
-    <div class="card"><h3>Treatment tracker</h3><div class="tracker">${s.tracker.map(t => `<div><div class="k">${t[0]}</div><div class="v ${t[2] ? 'new' : ''}">${t[1]}</div></div>`).join('')}</div></div>
+    <div class="card"><h3>${o[0]}</h3><div class="tracker"><div><div class="k">${o[3]}</div><div class="v new">${o[1]}</div></div><div><div class="k">Next check-in</div><div class="v">In 2 weeks</div></div></div><p class="small muted" style="margin:10px 0 0">${o[2]}</p></div>
   </div></main>${tabbar('Care')}`;
 }
 
@@ -672,36 +709,32 @@ document.addEventListener('click', e => {
     case 'unhear': state.chat.heard.keys = state.chat.heard.keys.filter(k => k !== el.dataset.k); render(); break;
     case 'unhear-x': state.chat.heard.extra = state.chat.heard.extra.filter(x => x[0] !== el.dataset.k); render(); break;
     case 'heard-ok': heardOk(); break;
+    case 'looked': state.chat.looked = true; render(); break;
+    case 'type-send': sendTyped(); break;
     case 'quick': stopPlay(); state.quick = {}; render(); break;
     case 'q-scrim': if (e.target !== el) break;
     case 'q-close': state.quick = null; render(); break;
     case 'q-x': state.quick.heard = state.quick.heard.filter(k => k !== el.dataset.k); render(); break;
     case 'q-ok': state.logged = Object.fromEntries(state.quick.heard.map(k => [k, true])); state.quick = null; render(); toast('Logged'); break;
     case 'to-plan': state.stage = 'plan'; render(); $('#screen').scrollTop = 0; break;
-    case 'send': state.chat.sent = true; render(); toast('Sent. They’ll see everything.'); break;
+    case 'slot': { const c = state.chat; c.cta = S().cta(c.answers); c.slot = v; c.sent = true; render(); toast(c.cta === 'coach' ? 'Booked with Priya' : 'Booked with Dr Lee'); } break;
+    case 'act': { const c = state.chat; c.cta = v; c.sent = true; render(); toast(v === 'remind' ? 'Reminder set' : v === 'chat' ? 'Priya has your answers' : 'All done'); } break;
+    case 'call': state.chat.call = true; render(); break;
     case 'skip': state.stage = 'closed'; render(); $('#screen').scrollTop = 0; break;
     case 'replay': stopPlay(); state = initial(state.scenario, state.say); render(); break;
     case 'reset': stopPlay(); state = initial(); document.querySelector('input[name=scenario][value=dose]').checked = true; document.querySelector('input[name=say][value=busy]').checked = true; render(); toast('Demo reset'); break;
     case 'todo': toast('Not part of this prototype'); break;
   }
 });
-/* Tap vs hold on the talk button. Tap = answer with buttons. Hold (or hold Space/Enter) = talk to June. */
-const HOLD_MS = 350; let holdT = null, held = false;
-function pressStart(){ held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; startTalk(); }, HOLD_MS); }
-function pressEnd(){
-  const pending = holdT !== null; clearTimeout(holdT); holdT = null;
-  if (held){ held = false; endTalk(); return; }
-  if (!pending) return;
-  if (state.quick){ toast('Hold the button, then talk'); return; }
-  const c = state.chat; if (!c) return;
-  if (c.step < 0) chatAnswer('go'); else toast('Tap an answer above, or hold to talk');
-}
-document.addEventListener('pointerdown', e => { if (e.target.closest('[data-talk]')){ e.preventDefault(); pressStart(); } });
-document.addEventListener('pointerup', () => { if (holdT !== null || held) pressEnd(); });
-document.addEventListener('pointercancel', () => { clearTimeout(holdT); holdT = null; if (held){ held = false; endTalk(); } });
-document.addEventListener('contextmenu', e => { if (e.target.closest('[data-talk]')) e.preventDefault(); });
-document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && e.target.closest && e.target.closest('[data-talk]')){ e.preventDefault(); pressStart(); } });
-document.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && (holdT !== null || held)){ e.preventDefault(); pressEnd(); } });
+function sendTyped(){ const el = $('#msg'), c = state.chat; if (!el || !c || c.typing || c.heard || c.done) return; const t = el.value.trim(); if (!t){ el.focus(); return; } said(() => t, false); }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'msg'){ e.preventDefault(); sendTyped(); } });
+/* Talk button: one press. June listens, then sends when she stops talking (scripted: a short pause). */
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-talk]')) return;
+  const on = state.quick ? state.quick.listening : state.chat && state.chat.listening;
+  if (on) return;
+  startTalk(); setTimeout(endTalk, matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 1800);
+});
 render();
 </script>
 <script>
